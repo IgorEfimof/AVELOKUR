@@ -1,13 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
-<title id="title">Курьер-КПД Pro — Учёт курьерской работы и показателей</title><desc id="desc">Учёт смен, активности и питания курьера в одном инструменте</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#171b31"/></linearGradient><linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#22c55e"/></linearGradient><filter id="blur"><feGaussianBlur stdDeviation="30"/></filter></defs>
-<rect width="1200" height="360" rx="28" fill="url(#bg)"/>
-<circle cx="1030" cy="90" r="160" fill="#0ea5e9" opacity=".28" filter="url(#blur)"/><circle cx="880" cy="320" r="145" fill="#22c55e" opacity=".25" filter="url(#blur)"/>
-<g opacity=".13" stroke="#fff" fill="none"><path d="M0 70H1200M0 140H1200M0 210H1200M0 280H1200"/><path d="M120 0V360M240 0V360M360 0V360M480 0V360M600 0V360M720 0V360M840 0V360M960 0V360M1080 0V360"/></g>
-<rect x="64" y="58" width="8" height="244" rx="4" fill="url(#accent)"/>
-<text x="104" y="116" fill="#aeb8d0" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="4">IGOR EFIMOF  /  DIGITAL PROJECT</text>
-<text x="100" y="205" fill="#ffffff" font-family="Arial,sans-serif" font-size="64" font-weight="800" letter-spacing="-2">Курьер-КПД Pro</text>
-<text x="104" y="254" fill="#c6cee0" font-family="Arial,sans-serif" font-size="24">Учёт курьерской работы и показателей</text>
-<g transform="translate(930 82)"><rect width="190" height="190" rx="42" fill="url(#accent)" opacity=".95"/><rect x="14" y="14" width="162" height="162" rx="34" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><text x="95" y="130" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="100" font-weight="700">🚴</text></g>
-<text x="104" y="320" fill="#8f9ab5" font-family="Arial,sans-serif" font-size="15" letter-spacing="2">BROWSER APP  •  RESPONSIVE  •  GITHUB PROJECT</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="520" viewBox="0 0 1440 520" role="img" aria-labelledby="title desc">
+<title id="title">Курьер-КПД Pro — COURIER PERFORMANCE & NUTRITION</title><desc id="desc">Смены, километры и питание — под контролем</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#080d1b"/><stop offset="1" stop-color="#151b32"/></linearGradient>
+ <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#35a9ed"/><stop offset="1" stop-color="#35cb83"/></linearGradient>
+ <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#202943"/><stop offset="1" stop-color="#111a2e"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="42"/></filter>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#000" flood-opacity=".42"/></filter>
+</defs>
+<rect width="1440" height="520" rx="34" fill="url(#bg)"/>
+<circle cx="1160" cy="90" r="220" fill="#35a9ed" opacity=".28" filter="url(#glow)"/><circle cx="1340" cy="440" r="190" fill="#35cb83" opacity=".2" filter="url(#glow)"/>
+<g opacity=".09" stroke="#c8d4f4" stroke-width="1"><path d="M0 80H1440M0 160H1440M0 240H1440M0 320H1440M0 400H1440M0 480H1440"/><path d="M80 0V520M160 0V520M240 0V520M320 0V520M400 0V520M480 0V520M560 0V520M640 0V520M720 0V520M800 0V520M880 0V520M960 0V520M1040 0V520M1120 0V520M1200 0V520M1280 0V520M1360 0V520"/></g>
+<rect x="76" y="82" width="7" height="340" rx="4" fill="url(#accent)"/>
+<g font-family="Inter,Arial,sans-serif">
+ <text x="112" y="112" fill="#8bd7ff" font-size="17" font-weight="700" letter-spacing="3.5">COURIER PERFORMANCE & NUTRITION</text>
+ <text x="108" y="220" fill="#fff" font-size="72" font-weight="800" letter-spacing="-2">Курьер-КПД Pro</text>
+ <text x="112" y="274" fill="#c6d0e5" font-size="27" font-weight="500">Смены, километры и питание — под контролем</text>
+ <rect x="112" y="326" width="220" height="48" rx="24" fill="url(#accent)"/>
+ <text x="222" y="357" text-anchor="middle" fill="#08101e" font-size="15" font-weight="800" letter-spacing="1.2">ОТКРЫТЬ ПРОЕКТ  ↗</text>
+ <text x="112" y="448" fill="#7f8ba8" font-size="15" letter-spacing="2">A PROJECT BY IGOR EFIMOF</text>
+</g><g filter="url(#shadow)" transform="translate(720 72)">
+<rect width="650" height="390" rx="22" fill="#0d1728" stroke="#596684" stroke-opacity=".6"/>
+<rect width="650" height="42" rx="22" fill="#1b2b40"/><path d="M0 22V42H650V22" fill="#1b2b40"/>
+<circle cx="23" cy="21" r="5" fill="#ff6d79"/><circle cx="42" cy="21" r="5" fill="#ffc65d"/><circle cx="61" cy="21" r="5" fill="#50d69a"/>
+<text x="88" y="26" fill="#a9e3ff" font-size="12" font-family="Arial">Курьер-КПД Pro / Сводка смены</text>
+<text x="24" y="82" fill="#fff" font-size="19" font-weight="bold" font-family="Arial">Показатели дня</text>
+<g font-family="Arial">
+<rect x="24" y="101" width="188" height="78" rx="10" fill="#1b2a40"/><text x="40" y="127" fill="#91a5bf" font-size="10">КИЛОМЕТРАЖ</text><text x="40" y="157" fill="#fff" font-size="22" font-weight="bold">24,8 км</text><rect x="228" y="101" width="188" height="78" rx="10" fill="#1b2a40"/><text x="244" y="127" fill="#91a5bf" font-size="10">ЧАЕВЫЕ</text><text x="244" y="157" fill="#fff" font-size="22" font-weight="bold">₽ 650</text><rect x="432" y="101" width="188" height="78" rx="10" fill="#1b2a40"/><text x="448" y="127" fill="#91a5bf" font-size="10">АКТИВНОСТЬ</text><text x="448" y="157" fill="#fff" font-size="22" font-weight="bold">1 420 ккал</text>
+</g>
+<rect x="24" y="195" width="385" height="160" rx="10" fill="#17263a"/><text x="42" y="222" fill="#dcecff" font-size="13" font-family="Arial">Баланс активности</text>
+<g fill="#35a9ed"><rect x="48" y="290" width="34" height="43" rx="5"/><rect x="101" y="269" width="34" height="64" rx="5"/><rect x="154" y="248" width="34" height="85" rx="5"/><rect x="207" y="278" width="34" height="55" rx="5"/><rect x="260" y="235" width="34" height="98" rx="5"/><rect x="313" y="257" width="34" height="76" rx="5"/></g>
+<path d="M42 334H386" stroke="#52647d" stroke-width="1"/>
+<rect x="426" y="195" width="200" height="160" rx="10" fill="#17263a"/><text x="444" y="222" fill="#dcecff" font-size="13" font-family="Arial">Питание / БЖУ</text>
+<circle cx="526" cy="283" r="48" fill="none" stroke="#30455b" stroke-width="15"/><circle cx="526" cy="283" r="48" fill="none" stroke="#35cb83" stroke-width="15" stroke-dasharray="112 190" transform="rotate(-90 526 283)"/><circle cx="526" cy="283" r="48" fill="none" stroke="#35a9ed" stroke-width="15" stroke-dasharray="76 226" stroke-dashoffset="-116" transform="rotate(-90 526 283)"/><text x="526" y="287" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold" font-family="Arial">БЖУ</text>
+</g></svg>
