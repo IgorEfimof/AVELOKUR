@@ -9,6 +9,11 @@
   <img src="https://img.shields.io/badge/Интерфейс-адаптивный-2563eb?style=for-the-badge" alt="Адаптивный интерфейс">
 </p>
 
+## Презентация и запуск
+
+- [Посмотреть рекламную презентацию Курьер-КПД Pro](https://igorefimof.github.io/AVELOKUR/promo.html)
+- [Открыть приложение](https://igorefimof.github.io/AVELOKUR/)
+
 ## Возможности
 
 - **Анализ смены:** ввод данных о работе, километраже и чаевых.
