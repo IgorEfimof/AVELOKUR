@@ -86,7 +86,7 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:18px 0 8px}
   <h1>🍽 Меню дня</h1>
   <span class="badge accent">дополнение к AVELOKUR</span>
   <button class="ghost no-print" id="themeBtn" title="Сменить тему">🎨 Тема</button>
-  <button class="ghost no-print" type="button" onclick="location.href='./index.html'">↩ В AVELOKUR</button>
+  <button class="ghost no-print" type="button" onclick="if(window.opener&&!window.opener.closed){window.close()}else{location.href='./index.html'}">↩ В AVELOKUR</button>
 </header>
 
 <div class="banner no-print" id="v37banner">📡 Откройте меню из AVELOKUR — данные смены и заработок подставятся автоматически.</div>
