@@ -67,7 +67,9 @@ jobs:
                   raise SystemExit(f"Menu handoff is missing {key} from {source}")
               if f"{key}:" not in menu or "q.get(field)" not in menu:
                   raise SystemExit(f"menu-dnya.html is missing support for {key}")
-          print("Menu handoff OK: km, hours, met, weight")
+          if 'step="0.5"' not in menu or "clamp(parseFloat(f.met),1,20)" not in menu:
+              raise SystemExit("Menu must preserve half-step MET values")
+          print("Menu handoff OK: km, hours, met, weight; half-step MET preserved")
           PY
       - name: Verify the dedicated AVELOKUR feed is reachable
         shell: bash
