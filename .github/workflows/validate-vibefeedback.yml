@@ -140,7 +140,7 @@ jobs:
             await page.locator('#modeCanteen').click();
             assert.notEqual(await page.locator('#canteenCard').evaluate(el => getComputedStyle(el).display), 'none');
             assert.equal(await page.locator('#simpleCard').evaluate(el => getComputedStyle(el).display), 'none');
-            assert.ok(await page.locator('a[href="./index.html"]').count(), 'Return link to AVELOKUR is missing');
+            assert.ok(await page.getByRole('button', { name: /В AVELOKUR/ }).count(), 'Return button to AVELOKUR is missing');
             assert.deepEqual(errors, [], 'Browser JavaScript errors occurred: '+errors.join('; '));
             console.log('PASS: courier handoff (5 values), zero values, fractional MET, both menu modes, return link; no page errors.');
             await browser.close();
