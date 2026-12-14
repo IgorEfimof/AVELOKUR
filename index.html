@@ -2243,6 +2243,12 @@
                 💡 Часы подставляются автоматически из вкладки «📊 Расчёт» после анализа смены — можно скорректировать вручную
             </div>
 
+            <div class="btn-group" style="margin:10px 0 14px;">
+                <button class="btn-secondary highlight" id="openMenuDayBtn" type="button" style="width:100%;min-height:48px;">
+                    🍲 Составить меню столовой
+                </button>
+            </div>
+
             <div style="background:var(--bg-card);border-radius:16px;padding:12px 14px;border:1px solid var(--border-color);margin:10px 0;">
                 <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">📊 Покрытие БЖУ <span style="font-weight:400;font-size:10px;">(нажмите на нутриент для подбора продуктов)</span></div>
                 <div class="bzu-bars" id="bzuBars">
@@ -4698,6 +4704,16 @@
                         renderResults(data);
                     }
                 }
+            });
+
+            document.getElementById('openMenuDayBtn').addEventListener('click', function() {
+                const params = new URLSearchParams({
+                    km: String(Math.max(0, parseFloat(kmInput.value) || 0)),
+                    hours: String(Math.max(0, parseFloat(hoursInput.value) || 0)),
+                    met: String(Math.max(1, Math.min(20, parseFloat(metInput.value) || 6))),
+                    weight: String(Math.max(30, parseFloat(weightInput.value) || 70))
+                });
+                window.open('menu-dnya.html?' + params.toString(), '_blank');
             });
 
             kmInput.addEventListener('input', function() {
