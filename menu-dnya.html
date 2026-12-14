@@ -86,12 +86,13 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:18px 0 8px}
   <h1>🍽 Меню дня</h1>
   <span class="badge accent">дополнение к Энергобалансу v3.7</span>
   <button class="ghost no-print" id="themeBtn" title="Сменить тему">🎨 Тема</button>
+  <button class="ghost no-print" type="button" onclick="location.href='./index.html'">↩ В AVELOKUR</button>
 </header>
 
-<div class="banner no-print" id="v37banner">📡 Откройте эту страницу из «Энергобаланса v3.7» или введите данные вручную ниже.</div>
+<div class="banner no-print" id="v37banner">📡 Откройте меню из AVELOKUR — данные смены и заработок подставятся автоматически.</div>
 
 <div class="card">
-  <h2>🚴 Смена <span class="hint">часы и км приходят из v3.7 — можно править</span></h2>
+  <h2>🚴 Смена <span class="hint">часы, км и заработок приходят из AVELOKUR</span></h2>
   <div class="grid2">
     <div><label>⏱ Активные часы (вело)</label><input type="number" id="hours" step="0.1" min="0" value="1.5"></div>
     <div><label>🚴 Километраж (км)</label><input type="number" id="km" step="0.1" min="0" value="14.7"></div>
@@ -174,7 +175,7 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:18px 0 8px}
 
 <details class="no-print">
   <summary>🔗 Как подключить к «Энергобалансу v3.7»</summary>
-  <p class="note">В файле v3.7 добавьте кнопку (рядом с «Экспорт») — она передаст километраж и часы сюда:</p>
+  <p class="note">AVELOKUR передаёт сюда километраж, часы, MET, вес и заработок автоматически при нажатии кнопки «Составить меню столовой».</p>
   <pre style="background:var(--chip);padding:10px;border-radius:10px;overflow-x:auto;font-size:.78rem">&lt;button onclick="sendToMenu()"&gt;🍽 В меню дня&lt;/button&gt;
 &lt;script&gt;
 function sendToMenu(){
@@ -185,7 +186,7 @@ function sendToMenu(){
   window.open('menu-dnya.html','_blank');
 }
 &lt;/script&gt;</pre>
-  <p class="note">Имена переменных замените на свои. Также работают ссылки вида <b>menu-dnya.html?km=14.7&amp;hours=1.5&amp;met=6&amp;weight=70</b>. Приложение само ищет знакомые ключи (km, hours, met, weight) в localStorage.</p>
+  <p class="note">Имена переменных замените на свои. Также работают ссылки вида <b>menu-dnya.html?km=14.7&amp;hours=1.5&amp;met=6&amp;weight=70</b>. Приложение получает значения через параметры ссылки; настройки меню сохраняются отдельно.</p>
 </details>
 
 <details>
@@ -738,7 +739,8 @@ function applyPulled(){
     if(f.hours!==undefined) parts.push('⏱ '+f.hours+' ч');
     if(f.met!==undefined) parts.push('⚙️ MET '+f.met);
     if(f.weight!==undefined) parts.push('⚖️ '+f.weight+' кг');
-    b.innerHTML = '✅ Данные из «Энергобаланса v3.7»: '+parts.join(' · ')+' — можно поправить вручную.';
+    if(f.earned!==undefined) parts.push('💵 '+Math.round(f.earned)+' ₽');
+    b.innerHTML = '✅ Данные из AVELOKUR: '+parts.join(' · ')+' — можно поправить вручную.';
   }
 }
 const SAVE_KEY = 'menuDay_state_v1';
