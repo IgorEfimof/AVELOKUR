@@ -69,7 +69,9 @@ jobs:
                   raise SystemExit(f"menu-dnya.html is missing support for {key}")
           if 'step="0.5"' not in menu or "clamp(parseFloat(f.met),1,20)" not in menu:
               raise SystemExit("Menu must preserve half-step MET values")
-          print("Menu handoff OK: km, hours, met, weight; half-step MET preserved")
+          if "inp.hours > 0 ? inp.hours : (inp.km > 0 ? inp.km / 15 : 0)" not in menu:
+              raise SystemExit("Menu must match AVELOKUR's km/15 fallback when shift hours are empty")
+          print("Menu handoff OK: km, hours, met, weight; fractional MET and fallback hours preserved")
           PY
       - name: Verify the dedicated AVELOKUR feed is reachable
         shell: bash
