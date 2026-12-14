@@ -2,7 +2,7 @@ name: Validate AVELOKUR and VibeFeedback integration
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/canteen-menu-integration]
     paths:
       - "index.html"
       - "menu-dnya.html"
