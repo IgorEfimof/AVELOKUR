@@ -720,7 +720,7 @@ function pullV37(){
     const q = new URLSearchParams(location.search);
     for(const field in V37_KEYS){
       const v = q.get(field);
-      if(v && !isNaN(parseFloat(v))) found[field]=parseFloat(v);
+      if(v!==null && v!=='' && !isNaN(parseFloat(v))) found[field]=parseFloat(v);
     }
   }catch(e){}
   return found;
