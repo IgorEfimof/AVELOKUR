@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "menu-dnya.html"
       - ".github/workflows/validate-vibefeedback.yml"
   pull_request:
     branches: [main]
     paths:
       - "index.html"
+      - "menu-dnya.html"
       - ".github/workflows/validate-vibefeedback.yml"
 
 permissions:
@@ -25,21 +27,50 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check inline JavaScript syntax
+      - name: Check inline JavaScript syntax in both app pages
         shell: bash
         run: |
           python3 - <<'PY'
           import re
           from pathlib import Path
-          html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script\s*>", html, re.I)
-          inline = [script for script in scripts if script.strip()]
-          if not inline:
-              raise SystemExit("No inline JavaScript found")
-          Path("/tmp/avelokur-inline.js").write_text("\n;\n".join(inline), encoding="utf-8")
-          print(f"Extracted {len(inline)} inline script(s)")
+
+          for page in ("index.html", "menu-dnya.html"):
+              html = Path(page).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script\\s*>", html, re.I)
+              inline = [script for script in scripts if script.strip()]
+              if not inline:
+                  raise SystemExit(f"No inline JavaScript found in {page}")
+              output = Path("/tmp") / (page.replace(".html", "") + "-inline.js")
+              output.write_text("\\n;\\n".join(inline), encoding="utf-8")
+              print(f"{page}: extracted {len(inline)} inline script(s)")
           PY
-          node --check /tmp/avelokur-inline.js
+          node --check /tmp/index-inline.js
+          node --check /tmp/menu-dnya-inline.js
+      - name: Verify the menu handoff is wired to all four energy inputs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          index = Path("index.html").read_text(encoding="utf-8")
+          menu = Path("menu-dnya.html").read_text(encoding="utf-8")
+
+          required = {
+              "km": "kmInput.value",
+              "hours": "hoursInput.value",
+              "met": "metInput.value",
+              "weight": "weightInput.value",
+          }
+          if 'id="openMenuDayBtn"' not in index:
+              raise SystemExit("Menu button is missing from index.html")
+          for key, source in required.items():
+              if not re.search(rf"{key}:\\s*String\\([^)]*{re.escape(source)}", index):
+                  raise SystemExit(f"Menu handoff is missing {key} from {source}")
+              if not re.search(rf"q\\.get\\(['\\"]{key}['\\"]\\)", menu):
+                  raise SystemExit(f"menu-dnya.html does not read URL parameter {key}")
+          print("Menu handoff OK: km, hours, met, weight")
+          PY
       - name: Verify the dedicated AVELOKUR feed is reachable
         shell: bash
         run: |
