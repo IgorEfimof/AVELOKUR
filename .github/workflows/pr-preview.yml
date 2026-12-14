@@ -27,5 +27,5 @@ jobs:
           source-dir: .
           preview-branch: gh-pages
           pr-number: ${{ github.event.pull_request.number }}
-          wait-for-pages-deployment: true
+          wait-for-pages-deployment: false
           qr-code: false
