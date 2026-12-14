@@ -2243,6 +2243,12 @@
                 💡 Часы подставляются автоматически из вкладки «📊 Расчёт» после анализа смены — можно скорректировать вручную
             </div>
 
+            <div class="btn-group" style="margin:10px 0 14px;">
+                <button class="btn-secondary highlight" id="openMenuDayBtn" type="button" style="width:100%;min-height:48px;">
+                    🍲 Составить меню столовой
+                </button>
+            </div>
+
             <div style="background:var(--bg-card);border-radius:16px;padding:12px 14px;border:1px solid var(--border-color);margin:10px 0;">
                 <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">📊 Покрытие БЖУ <span style="font-weight:400;font-size:10px;">(нажмите на нутриент для подбора продуктов)</span></div>
                 <div class="bzu-bars" id="bzuBars">
@@ -4700,6 +4706,19 @@
                 }
             });
 
+            document.getElementById('openMenuDayBtn').addEventListener('click', function() {
+                const tips = parseFloat(tipsInput.value) || 0;
+                const shiftEarnings = currentData ? Math.max(0, (currentData.net || 0) + tips) : 0;
+                const params = new URLSearchParams({
+                    km: String(Math.max(0, parseFloat(kmInput.value) || 0)),
+                    hours: String(Math.max(0, parseFloat(hoursInput.value) || 0)),
+                    met: String(Math.max(1, Math.min(20, parseFloat(metInput.value) || 6))),
+                    weight: String(Math.max(30, parseFloat(weightInput.value) || 70)),
+                    earned: String(shiftEarnings)
+                });
+                window.open('menu-dnya.html?' + params.toString(), '_blank');
+            });
+
             kmInput.addEventListener('input', function() {
                 currentEnergy.km = parseFloat(this.value) || 0;
                 saveEnergySettings();
@@ -4737,28 +4756,8 @@
             loadHistory();
             loadEnergySettings();
 
-            if (!manualInput.value.trim()) {
-                manualInput.value = `14:32  Другое  -0,19 ₽
-14:19  Другое  -15,06 ₽
-12:00  Другое  -9,2 ₽
-11:17  Другое  -0,32 ₽
-11:04  Другое  -2,79 ₽
-11:04  Свободный слот  484,06 ₽
-10:53  Другое  -2,76 ₽
-10:45  Другое  -0,69 ₽
-10:31  Другое  -4,56 ₽
-10:22  Свободный слот  120 ₽
-10:21  Другое  -2,36 ₽
-09:36  Свободный слот  145,89 ₽`;
-                setTimeout(() => {
-                    const data = parseCourierData(manualInput.value);
-                    renderResults(data);
-                }, 500);
-            } else {
-                setTimeout(() => {
-                    const data = parseCourierData(manualInput.value);
-                    renderResults(data);
-                }, 500);
+            if (manualInput.value.trim()) {
+                setTimeout(() => renderResults(parseCourierData(manualInput.value)), 500);
             }
 
             console.log('🚴 Курьер-КПД БЖУ v3.7 — Два приёма пищи: ужин + завтрак');

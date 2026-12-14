@@ -2,14 +2,16 @@ name: Validate AVELOKUR and VibeFeedback integration
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/canteen-menu-integration]
     paths:
       - "index.html"
+      - "menu-dnya.html"
       - ".github/workflows/validate-vibefeedback.yml"
   pull_request:
     branches: [main]
     paths:
       - "index.html"
+      - "menu-dnya.html"
       - ".github/workflows/validate-vibefeedback.yml"
 
 permissions:
@@ -25,21 +27,55 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check inline JavaScript syntax
+      - name: Check inline JavaScript syntax in both app pages
         shell: bash
         run: |
           python3 - <<'PY'
           import re
           from pathlib import Path
-          html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script\s*>", html, re.I)
-          inline = [script for script in scripts if script.strip()]
-          if not inline:
-              raise SystemExit("No inline JavaScript found")
-          Path("/tmp/avelokur-inline.js").write_text("\n;\n".join(inline), encoding="utf-8")
-          print(f"Extracted {len(inline)} inline script(s)")
+
+          for page in ("index.html", "menu-dnya.html"):
+              html = Path(page).read_text(encoding="utf-8")
+              scripts = re.findall(r'<script\b[^>]*>(.*?)</script\s*>', html, re.I | re.S)
+              inline = [script for script in scripts if script.strip()]
+              if not inline:
+                  raise SystemExit(f"No inline JavaScript found in {page}")
+              output = Path("/tmp") / (page.replace(".html", "") + "-inline.js")
+              output.write_text('\n;\n'.join(inline), encoding="utf-8")
+              print(f"{page}: extracted {len(inline)} inline script(s)")
           PY
-          node --check /tmp/avelokur-inline.js
+          node --check /tmp/index-inline.js
+          node --check /tmp/menu-dnya-inline.js
+      - name: Verify the menu handoff is wired to all five shift values
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          index = Path("index.html").read_text(encoding="utf-8")
+          menu = Path("menu-dnya.html").read_text(encoding="utf-8")
+
+          if 'id="openMenuDayBtn"' not in index:
+              raise SystemExit("Menu button is missing from index.html")
+          for key, source in {
+              "km": "kmInput.value",
+              "hours": "hoursInput.value",
+              "met": "metInput.value",
+              "weight": "weightInput.value",
+              "earned": "shiftEarnings",
+          }.items():
+              if f"{key}: String(" not in index or source not in index:
+                  raise SystemExit(f"Menu handoff is missing {key} from {source}")
+              if f"{key}:" not in menu or "q.get(field)" not in menu:
+                  raise SystemExit(f"menu-dnya.html is missing support for {key}")
+          if "v!==null && v!=='' && !isNaN(parseFloat(v))" not in menu:
+              raise SystemExit("Menu must accept zero-valued URL parameters such as earned=0")
+          if 'step="0.5"' not in menu or "clamp(parseFloat(f.met),1,20)" not in menu:
+              raise SystemExit("Menu must preserve half-step MET values")
+          if "inp.hours > 0 ? inp.hours : (inp.km > 0 ? inp.km / 15 : 0)" not in menu:
+              raise SystemExit("Menu must match AVELOKUR's km/15 fallback when shift hours are empty")
+          print("Menu handoff OK: km, hours, met, weight, earned; fractional MET and fallback hours preserved")
+          PY
       - name: Verify the dedicated AVELOKUR feed is reachable
         shell: bash
         run: |
@@ -47,3 +83,66 @@ jobs:
           curl --fail --silent --show-error -H "Origin: https://igorefimof.github.io" -H "Accept: application/json" "$URL" -o /tmp/vf-feed.json -D /tmp/vf-headers.txt
           grep -Fqi "Access-Control-Allow-Origin: https://igorefimof.github.io" /tmp/vf-headers.txt
           node -e "const d=require('/tmp/vf-feed.json'); if(!d.ok || !d.project || !Array.isArray(d.items)) process.exit(1); console.log('AVELOKUR feed OK:', d.project.name, '| posts:', d.items.length)"
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium browser test runner
+        run: |
+          npm install --prefix /tmp/avelokur-browser playwright
+          /tmp/avelokur-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Test courier handoff and both menu modes in Chromium
+        shell: bash
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/avelokur-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          node <<'JS'
+          const { chromium } = require('/tmp/avelokur-browser/node_modules/playwright');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage();
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await page.goto('http://127.0.0.1:4173/index.html', {waitUntil:'domcontentloaded'});
+            // Inputs and the canteen switch are on the Energy tab.
+            await page.locator('#tabEnergy').click();
+            await page.locator('#kmInput').fill('42.5');
+            await page.locator('#hoursInput').fill('4.25');
+            await page.locator('#metInput').fill('6.5');
+            await page.locator('#weightInput').fill('83.5');
+            await page.evaluate(() => {
+              window.__openedMenuUrl = null;
+              window.open = url => { window.__openedMenuUrl = url; return null; };
+            });
+            await page.locator('#openMenuDayBtn').click();
+            const opened = await page.evaluate(() => window.__openedMenuUrl);
+            assert.ok(opened, 'Courier button did not open the canteen page');
+            const handoff = new URL(opened, 'http://127.0.0.1:4173/');
+            for (const [key, expected] of Object.entries({
+              km:'42.5', hours:'4.25', met:'6.5', weight:'83.5', earned:'0'
+            })) assert.equal(handoff.searchParams.get(key), expected, 'Incorrect handoff value: '+key);
+            await page.goto('http://127.0.0.1:4173/menu-dnya.html?km=0&hours=0&met=6.5&weight=83.5&earned=0', {waitUntil:'domcontentloaded'});
+            for (const [id, expected] of Object.entries({
+              '#km':'0', '#hours':'0', '#met':'6.5', '#weight':'83.5', '#earned':'0'
+            })) assert.equal(await page.locator(id).inputValue(), expected, 'Menu did not receive '+id);
+            assert.notEqual(await page.locator('#canteenCard').evaluate(el => getComputedStyle(el).display), 'none');
+            await page.locator('#modeSimple').click();
+            assert.notEqual(await page.locator('#simpleCard').evaluate(el => getComputedStyle(el).display), 'none');
+            assert.equal(await page.locator('#canteenCard').evaluate(el => getComputedStyle(el).display), 'none');
+            await page.locator('#modeCanteen').click();
+            assert.notEqual(await page.locator('#canteenCard').evaluate(el => getComputedStyle(el).display), 'none');
+            assert.equal(await page.locator('#simpleCard').evaluate(el => getComputedStyle(el).display), 'none');
+            assert.ok(await page.getByRole('button', { name: /В AVELOKUR/ }).count(), 'Return button to AVELOKUR is missing');
+            assert.deepEqual(errors, [], 'Browser JavaScript errors occurred: '+errors.join('; '));
+            console.log('PASS: courier handoff (5 values), zero values, fractional MET, both menu modes, return link; no page errors.');
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          JS
