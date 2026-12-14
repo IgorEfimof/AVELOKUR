@@ -62,6 +62,7 @@ jobs:
               "hours": "hoursInput.value",
               "met": "metInput.value",
               "weight": "weightInput.value",
+              "earned": "shiftEarnings",
           }.items():
               if f"{key}: String(" not in index or source not in index:
                   raise SystemExit(f"Menu handoff is missing {key} from {source}")
@@ -71,7 +72,7 @@ jobs:
               raise SystemExit("Menu must preserve half-step MET values")
           if "inp.hours > 0 ? inp.hours : (inp.km > 0 ? inp.km / 15 : 0)" not in menu:
               raise SystemExit("Menu must match AVELOKUR's km/15 fallback when shift hours are empty")
-          print("Menu handoff OK: km, hours, met, weight; fractional MET and fallback hours preserved")
+          print("Menu handoff OK: km, hours, met, weight, earned; fractional MET and fallback hours preserved")
           PY
       - name: Verify the dedicated AVELOKUR feed is reachable
         shell: bash
