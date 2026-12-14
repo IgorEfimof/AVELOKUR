@@ -4707,11 +4707,14 @@
             });
 
             document.getElementById('openMenuDayBtn').addEventListener('click', function() {
+                const tips = parseFloat(tipsInput.value) || 0;
+                const shiftEarnings = currentData ? Math.max(0, (currentData.net || 0) + tips) : 0;
                 const params = new URLSearchParams({
                     km: String(Math.max(0, parseFloat(kmInput.value) || 0)),
                     hours: String(Math.max(0, parseFloat(hoursInput.value) || 0)),
                     met: String(Math.max(1, Math.min(20, parseFloat(metInput.value) || 6))),
-                    weight: String(Math.max(30, parseFloat(weightInput.value) || 70))
+                    weight: String(Math.max(30, parseFloat(weightInput.value) || 70)),
+                    earned: String(shiftEarnings)
                 });
                 window.open('menu-dnya.html?' + params.toString(), '_blank');
             });
