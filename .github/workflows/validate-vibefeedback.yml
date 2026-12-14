@@ -112,6 +112,8 @@ jobs:
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.goto('http://127.0.0.1:4173/index.html', {waitUntil:'domcontentloaded'});
+            // Inputs and the canteen switch are on the Energy tab.
+            await page.locator('#tabEnergy').click();
             await page.locator('#kmInput').fill('42.5');
             await page.locator('#hoursInput').fill('4.25');
             await page.locator('#metInput').fill('6.5');
