@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🍽 Меню дня — столовая для велокурьера</title>
+<style>
+:root{
+  --bg:#f2f4f8; --card:#ffffff; --text:#1c2733; --muted:#66788c;
+  --accent:#e8641b; --accent2:#1b7ae8; --good:#2e9e5b; --warn:#d8a422; --bad:#d3455b;
+  --line:#dde4ec; --chip:#eef2f7; --shadow:0 2px 10px rgba(28,39,51,.08);
+  --bar-p:#d3455b; --bar-f:#e8a41b; --bar-c:#e8641b;
+}
+[data-theme="dark"]{
+  --bg:#151a21; --card:#1e252e; --text:#e8edf3; --muted:#8fa0b3;
+  --accent:#ff8a3d; --accent2:#4da3ff; --good:#3fc276; --warn:#f0b64a; --bad:#ff6b7f;
+  --line:#2c3642; --chip:#27303b; --shadow:0 2px 10px rgba(0,0,0,.35);
+}
+[data-theme="contrast"]{
+  --bg:#000000; --card:#0a0a0a; --text:#ffffff; --muted:#cccccc;
+  --accent:#ffd400; --accent2:#00e5ff; --good:#00e676; --warn:#ffd400; --bad:#ff5252;
+  --line:#444444; --chip:#1a1a1a; --shadow:none;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:1.45;transition:background .25s,color .25s}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(10px,3vw,24px)}
+header.app{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:clamp(1.25rem,4.5vw,1.7rem);margin:0;flex:1;min-width:200px}
+.badge{font-size:.75rem;background:var(--chip);color:var(--muted);border-radius:20px;padding:4px 10px;white-space:nowrap}
+.badge.accent{background:var(--accent);color:#fff}
+.card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:clamp(12px,3vw,18px);margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .hint{font-size:.75rem;color:var(--muted);font-weight:400}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+input[type=number],input[type=text],select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--text);font-size:1rem}
+input[type=number]:focus,select:focus{outline:2px solid var(--accent2)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.big{font-size:clamp(1.6rem,6vw,2.2rem);font-weight:700;color:var(--accent)}
+.bigrow{display:flex;gap:14px;flex-wrap:wrap}
+.bigrow .cell{flex:1;min-width:130px}
+.cell .lbl{font-size:.78rem;color:var(--muted)}
+.cell .val{font-size:1.25rem;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{padding:10px 16px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:.95rem;font-weight:600;cursor:pointer}
+button.sec{background:var(--accent2)}
+button.ghost{background:var(--chip);color:var(--text);border:1px solid var(--line)}
+button:active{transform:scale(.97)}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:.78rem}
+td.num,th.num{text-align:right}
+tr.total td{font-weight:700;border-top:2px solid var(--line);border-bottom:none}
+.meal{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;page-break-inside:avoid}
+.meal h3{margin:2px 0 8px;font-size:.95rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.meal .sum{font-size:.82rem;color:var(--muted);margin-top:6px}
+.tag{font-size:.72rem;border-radius:14px;padding:2px 9px;background:var(--chip);color:var(--muted)}
+.bar{background:var(--chip);border-radius:8px;height:20px;overflow:hidden;margin:6px 0 12px;position:relative}
+.bar>div{height:100%;border-radius:8px;transition:width .4s;display:flex;align-items:center}
+.bar span{font-size:.72rem;font-weight:700;color:#fff;padding-left:8px;white-space:nowrap}
+.note{font-size:.85rem;color:var(--muted)}
+.warn{color:var(--bad);font-weight:600;font-size:.85rem}
+.ok{color:var(--good);font-weight:600;font-size:.85rem}
+.banner{background:var(--chip);border-left:4px solid var(--good);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-bottom:14px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+details summary{cursor:pointer;font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:18px 0 8px}
+.linklike{color:var(--accent2);cursor:pointer;text-decoration:underline}
+.priceIn{width:80px;padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:var(--text);text-align:right}
+.modeSwitch{display:flex;background:var(--chip);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.modeSwitch button{flex:1;background:transparent;color:var(--muted);border-radius:9px;font-weight:600}
+.modeSwitch button.on{background:var(--accent);color:#fff}
+@media print{
+  body{background:#fff;color:#000}
+  .no-print,.banner{display:none!important}
+  .card,.meal{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+}
+</style>
+</head>
+<body data-theme="light">
+<div class="wrap">
+<header class="app">
+  <h1>🍽 Меню дня</h1>
+  <span class="badge accent">дополнение к AVELOKUR</span>
+  <button class="ghost no-print" id="themeBtn" title="Сменить тему">🎨 Тема</button>
+  <button class="ghost no-print" type="button" onclick="if(window.opener&&!window.opener.closed){window.close()}else{location.href='./index.html'}">↩ В AVELOKUR</button>
+</header>
+
+<div class="banner no-print" id="v37banner">📡 Откройте меню из AVELOKUR — данные смены и заработок подставятся автоматически.</div>
+
+<div class="card">
+  <h2>🚴 Смена <span class="hint">часы, км и заработок приходят из AVELOKUR</span></h2>
+  <div class="grid2">
+    <div><label>⏱ Активные часы (вело)</label><input type="number" id="hours" step="0.1" min="0" value="1.5"></div>
+    <div><label>🚴 Километраж (км)</label><input type="number" id="km" step="0.1" min="0" value="14.7"></div>
+    <div><label>⚖️ Вес курьера (кг)</label><input type="number" id="weight" step="1" min="30" value="70"></div>
+    <div><label>⚙️ MET (интенсивность): <b id="metLbl">6</b></label><input type="range" id="met" min="1" max="20" step="0.5" value="6"></div>
+    <div><label>📏 Рост (см)</label><input type="number" id="height" step="1" min="120" value="176"></div>
+    <div><label>🎂 Возраст</label><input type="number" id="age" step="1" min="14" value="25"></div>
+    <div><label>🚻 Пол</label><select id="sex"><option value="m">Мужской</option><option value="f">Женский</option></select></div>
+    <div><label>💵 Заработок за смену (₽)</label><input type="number" id="earned" step="10" min="0" value="0"></div>
+  </div>
+  <p class="note" id="metName" style="margin:8px 0 0"></p>
+  <div class="row no-print" style="margin-top:10px">
+    <button class="ghost" id="pullBtn">🔄 Обновить из AVELOKUR</button>
+    <button class="ghost" id="rerollBtn">🎲 Другой вариант меню</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🔥 Энергобаланс</h2>
+  <div class="bigrow">
+    <div class="cell"><div class="lbl">🔥 Сожжено за смену</div><div class="val" id="burnedV">—</div></div>
+    <div class="cell"><div class="lbl">🍎 Нужно еды на смену</div><div class="val" id="foodV">—</div></div>
+    <div class="cell"><div class="lbl">🧍 Базовый обмен</div><div class="val" id="bmrV">—</div></div>
+    <div class="cell"><div class="lbl">📅 Норма на день</div><div class="val" id="dayV">—</div></div>
+  </div>
+  <div id="macroBars" style="margin-top:12px"></div>
+  <p class="note" id="planNote" style="margin:6px 0 0"></p>
+</div>
+
+<div class="modeSwitch no-print">
+  <button id="modeCanteen" class="on">🍲 Как в столовой</button>
+  <button id="modeSimple">📦 Простые продукты</button>
+</div>
+
+<div class="card" id="canteenCard">
+  <h2>🍲 Рацион дня <span class="hint">порции подобраны под вашу норму</span></h2>
+  <div id="meals"></div>
+  <div class="card" style="box-shadow:none;border:1px solid var(--line)" id="dayTotals"></div>
+  <p class="note" id="canteenHint" style="margin:8px 0 0">Цены блюд — ориентировочные по городским столовым: первые 90–200 ₽, мясо/рыба 100–220 ₽, гарниры 60–110 ₽, салаты 70–170 ₽, выпечка и напитки 30–120 ₽. Порции — стандартные подачи раздачи; если калорий не хватает, добор идёт добавками (вторая порция мяса/гарнира «×2», ещё один пирожок). Свои цены можно задать в разделе «🍽 Цены блюд и 🛒 продукты».</p>
+</div>
+
+<div class="card" id="simpleCard" style="display:none">
+  <h2>📦 Простой набор <span class="hint">как в v3.7 — продукты в граммах</span></h2>
+  <div class="tblwrap"><table id="simpleTable"></table></div>
+  <p class="warn" id="simpleWarn"></p>
+</div>
+
+<div class="card">
+  <h2>💰 Финансы смены</h2>
+  <div class="bigrow">
+    <div class="cell"><div class="lbl">💵 Заработок</div><div class="val" id="earnedV">—</div></div>
+    <div class="cell"><div class="lbl" id="deductLbl">🍽 Списано за рабочий приём</div><div class="val" id="deductV">—</div></div>
+    <div class="cell"><div class="lbl">✅ Чистыми за смену</div><div class="val" id="netV">—</div></div>
+  </div>
+  <div class="row no-print" style="margin-top:10px">
+    <select id="workMealSel" style="max-width:420px">
+      <option value="auto">🤖 Авто: смена до 6 ч → списать обед, 6 ч и больше → ужин</option>
+      <option value="lunch">🍽 Закончил работать днём — списать обед</option>
+      <option value="dinner">🌙 Проработал весь день — списать ужин</option>
+    </select>
+  </div>
+  <p class="note" id="finNote" style="margin:8px 0 0"></p>
+</div>
+
+<details class="no-print">
+  <summary>🍽 Цены блюд и 🛒 продукты (под вашу столовую и магазин)</summary>
+  <p class="note"><b>🍽 Цены блюд</b> — цена порции в столовой (₽). Стоимость рациона «Как в столовой» считается из них, пропорционально объёму порции.</p>
+  <div class="tblwrap"><table id="dishPriceTable"></table></div>
+  <p class="note" style="margin-top:10px"><b>🛒 Продукты</b> — цена за кг (жидкости за литр) или за штуку; используются только в режиме «Простые продукты».</p>
+  <div class="tblwrap"><table id="priceTable"></table></div>
+</details>
+
+<div class="row no-print" style="margin:4px 0 14px">
+  <button id="saveBtn">💾 Сохранить</button>
+  <button class="ghost" id="resetBtn">↺ Сбросить</button>
+  <button class="sec" id="csvBtn">📊 Экспорт CSV</button>
+  <button class="sec" id="printBtn">🖨 Печать / PDF</button>
+</div>
+<p class="ok no-print" id="saveMsg" style="display:none">✅ Сохранено в этом браузере</p>
+
+<details class="no-print">
+  <summary>🔗 Синхронизация с AVELOKUR</summary>
+  <p class="note">При нажатии кнопки «🍲 Составить меню столовой» AVELOKUR автоматически передаёт рабочее время, рассчитанный километраж, MET, вес и заработок за смену. Отдельно сохраняются цены, возраст, рост, пол и настройки меню.</p>
+  <pre style="background:var(--chip);padding:10px;border-radius:10px;overflow-x:auto;font-size:.78rem">&lt;button onclick="sendToMenu()"&gt;🍽 В меню дня&lt;/button&gt;
+&lt;script&gt;
+function sendToMenu(){
+  localStorage.setItem('menu_km', km);        // ваша переменная километража
+  localStorage.setItem('menu_hours', hours);  // ваша переменная активных часов
+  localStorage.setItem('menu_met', met);      // ваш MET
+  localStorage.setItem('menu_weight', weight);// ваш вес
+  window.open('menu-dnya.html','_blank');
+}
+&lt;/script&gt;</pre>
+  <p class="note">Имена переменных замените на свои. Также работают ссылки вида <b>menu-dnya.html?km=14.7&amp;hours=1.5&amp;met=6&amp;weight=70</b>. Приложение получает значения через параметры ссылки; настройки меню сохраняются отдельно.</p>
+</details>
+
+<details>
+  <summary>📐 Формулы расчёта</summary>
+  <p class="note">
+  • Расход смены = MET × вес × часы (как в v3.7).<br>
+  • Нужно еды на смену = расход × 1.1 (поправка на усвоение, как в v3.7).<br>
+  • Базовый обмен — формула Миффлина–Сан Жеора: 10×вес + 6.25×рост − 5×возраст (+5 мужчины / −161 женщины).<br>
+  • Норма дня = базовый обмен + еда на смену.<br>
+  • Белки = 1.55 г/кг; жиры = 30% калорий нормы; углеводы = остаток калорий. При весе 70 кг это даёт те же ~109/79/303 г, что и v3.7.<br>
+  • Калорийность блюда = 4×Б + 9×Ж + 4×У. Число приёмов пищи: расход &lt;300 ккал → 2, 300–700 → 3, &gt;700 → 4.<br>
+  • 🍽 Порции кратны стандартной подаче столовой (суп 250 г, мясо 100–140 г, гарнир 180 г, салат 120–160 г, напиток 200 мл). Калории добираются добавками — второй порцией мяса или гарнира («×2»), лишним пирожком; цена добавки = цена ещё одной подачи.<br>
+  • 💰 Финансы: за счёт работы списывается <b>один рабочий приём</b> — обед (закончили работать днём) или ужин (проработали весь день). Авто-порог: смена 6 ч и больше → ужин, меньше → обед; выбор можно поменять вручную. Остальные приёмы пищи — за свой счёт, они не вычитаются из заработка.
+  </p>
+</details>
+
+<footer>v1.2 · меню городских столовых · списываем только рабочий приём · Дополнение к AVELOKUR · Разработчик: Ефимов Игорь · 🔒 Всё локально · 🎨 3 темы</footer>
+</div>
+<script>
+/* ================= ДАННЫЕ ================= */
+// Продукты: price — ₽ за кг (л) или ₽ за штуку; p/f/c — г на 100 г
+const PRODUCTS = {
+  bread:{name:'Хлеб пшеничный',price:50,unit:'кг',p:8.1,f:3.6,c:49.0},
+  egg:{name:'Яйцо куриное',price:10,unit:'шт',pieceG:55,p:12.6,f:11.5,c:0.7},
+  milk:{name:'Молоко 2.5%',price:90,unit:'л',p:2.8,f:2.5,c:4.7},
+  kefir:{name:'Кефир 2.5%',price:95,unit:'л',p:2.9,f:2.5,c:4.0},
+  smetana:{name:'Сметана 15%',price:220,unit:'кг',p:2.6,f:15.0,c:3.4},
+  tvorog:{name:'Творог 5%',price:320,unit:'кг',p:17.0,f:5.0,c:3.0},
+  cheese:{name:'Сыр полутвёрдый',price:700,unit:'кг',p:24.5,f:29.0,c:0},
+  butter:{name:'Масло сливочное',price:900,unit:'кг',p:0.5,f:82.0,c:1.0},
+  oil:{name:'Масло растительное',price:150,unit:'л',p:0,f:99.8,c:0},
+  mayo:{name:'Майонез',price:200,unit:'кг',p:2.5,f:67.0,c:3.0},
+  sugar:{name:'Сахар',price:70,unit:'кг',p:0,f:0,c:99.8},
+  flour:{name:'Мука пшеничная',price:60,unit:'кг',p:10.3,f:1.1,c:68.9},
+  rice:{name:'Рис (сухой)',price:90,unit:'кг',p:7.0,f:0.6,c:78.0},
+  buckw:{name:'Гречка (сухая)',price:110,unit:'кг',p:12.6,f:3.3,c:62.1},
+  pasta:{name:'Макароны (сухие)',price:100,unit:'кг',p:12.0,f:1.5,c:70.0},
+  oats:{name:'Овсяные хлопья',price:100,unit:'кг',p:12.0,f:6.0,c:62.0},
+  millet:{name:'Пшено',price:80,unit:'кг',p:11.5,f:3.3,c:66.0},
+  peas:{name:'Горох',price:85,unit:'кг',p:20.5,f:2.0,c:48.0},
+  beans:{name:'Фасоль',price:130,unit:'кг',p:21.0,f:2.0,c:46.0},
+  potato:{name:'Картофель',price:35,unit:'кг',p:2.0,f:0.4,c:17.0},
+  cabbage:{name:'Капуста',price:40,unit:'кг',p:1.8,f:0.2,c:4.8},
+  carrot:{name:'Морковь',price:45,unit:'кг',p:1.3,f:0.1,c:7.0},
+  beet:{name:'Свёкла',price:40,unit:'кг',p:1.7,f:0.1,c:8.8},
+  onion:{name:'Лук репчатый',price:35,unit:'кг',p:1.4,f:0.2,c:8.2},
+  cucumber:{name:'Огурцы',price:120,unit:'кг',p:0.8,f:0.1,c:2.5},
+  tomato:{name:'Помидоры',price:180,unit:'кг',p:0.9,f:0.2,c:3.9},
+  apple:{name:'Яблоки',price:100,unit:'кг',p:0.4,f:0.4,c:10.0},
+  banana:{name:'Бананы',price:150,unit:'кг',p:1.5,f:0.5,c:21.0},
+  orange:{name:'Апельсины',price:160,unit:'кг',p:0.9,f:0.2,c:8.5},
+  dryfruit:{name:'Сухофрукты (компот)',price:350,unit:'кг',p:2.0,f:0.5,c:65.0},
+  beef:{name:'Говядина',price:550,unit:'кг',p:21.0,f:9.0,c:0},
+  pharshK:{name:'Фарш куриный',price:350,unit:'кг',p:17.0,f:9.0,c:0},
+  pharshSG:{name:'Фарш свино-говяжий',price:480,unit:'кг',p:14.0,f:16.0,c:0},
+  chKur:{name:'Курица (филе/бедро)',price:320,unit:'кг',p:20.0,f:10.0,c:0},
+  breast:{name:'Куриная грудка (готовая)',price:460,unit:'кг',p:25.0,f:2.4,c:0.2},
+  pollock:{name:'Минтай (филе)',price:250,unit:'кг',p:16.0,f:0.9,c:0},
+  sausage:{name:'Колбаса варёная',price:400,unit:'кг',p:13.0,f:19.0,c:2.0},
+  frankfur:{name:'Сосиски',price:400,unit:'кг',p:11.5,f:20.5,c:1.8},
+  tomatop:{name:'Томатная паста',price:200,unit:'кг',p:4.0,f:1.5,c:18.0},
+  cookie:{name:'Печенье',price:400,unit:'кг',p:7.4,f:9.5,c:75.0},
+  choco:{name:'Шоколад тёмный',price:1100,unit:'кг',p:5.5,f:30.0,c:55.0},
+  seeds:{name:'Семечки подсолнуха',price:540,unit:'кг',p:15.0,f:50.0,c:12.0},
+  yogurt:{name:'Йогурт питьевой',price:55,unit:'шт',pieceG:270,p:2.6,f:2.4,c:9.5},
+  cocoa:{name:'Какао-порошок',price:600,unit:'кг',p:20.0,f:13.0,c:58.0},
+  coffee:{name:'Кофе растворимый',price:900,unit:'кг',p:12.0,f:3.0,c:35.0},
+  tea:{name:'Чай (пакетик)',price:500,unit:'кг',p:0,f:0,c:0},
+  juice:{name:'Сок в пакете',price:140,unit:'л',p:0.5,f:0.1,c:10.0},
+  greenPeas:{name:'Горошек консервированный',price:130,unit:'шт',pieceG:400,p:3.0,f:0.4,c:9.8}
+};
+
+// Блюда столовой: p/f/c на 100 г готового; price — цена (₽) стандартной подачи portion.
+// Порции кратны стандартной подаче: добавка = ещё одна порция (×2). flex=false — порция фиксированная.
+const DISHES = [
+  // === Первые блюда (90–200 ₽), одна стандартная подача ===
+  {id:'borscht',name:'Борщ со сметаной',cat:'soup',p:1.6,f:2.6,c:4.8,portion:250,min:250,max:250,step:250,flex:false,unit:'г',price:110},
+  {id:'solyanka',name:'Солянка мясная',cat:'soup',p:3.4,f:3.2,c:4.6,portion:250,min:250,max:250,step:250,flex:false,unit:'г',price:150},
+  {id:'rassolnik',name:'Рассольник с перловкой',cat:'soup',p:1.6,f:1.8,c:5.2,portion:250,min:250,max:250,step:250,flex:false,unit:'г',price:90},
+  {id:'shchi',name:'Щи из свежей капусты (с курицей)',cat:'soup',p:1.5,f:1.6,c:3.6,portion:250,min:250,max:250,step:250,flex:false,unit:'г',price:90},
+  {id:'shchiKvash',name:'Щи из квашеной капусты (с курицей)',cat:'soup',p:1.4,f:1.8,c:3.8,portion:250,min:250,max:250,step:250,flex:false,unit:'г',price:90},
+  {id:'kurLapsha',name:'Куриный суп с лапшой',cat:'soup',p:2.4,f:1.5,c:4.6,portion:250,min:250,max:250,step:250,flex:false,unit:'г',price:90},
+  {id:'okroshka',name:'Окрошка на квасе (в сезон)',cat:'soup',p:2.6,f:1.9,c:4.6,portion:250,min:250,max:250,step:250,flex:false,unit:'г',price:100},
+  // === Мясные и рыбные блюда (100–220 ₽), добавка = вторая порция ===
+  {id:'kotlDom',name:'Котлета домашняя',cat:'main',p:13.6,f:15.8,c:7.4,portion:100,min:100,max:200,step:100,flex:true,unit:'г',price:120},
+  {id:'bitochki',name:'Биточки мясные с сыром',cat:'main',p:15.5,f:17.0,c:7.0,portion:100,min:100,max:200,step:100,flex:true,unit:'г',price:130},
+  {id:'goulash',name:'Гуляш говяжий с соусом',cat:'main',p:13.5,f:10.5,c:3.8,portion:140,min:140,max:280,step:140,flex:true,unit:'г',price:150},
+  {id:'befstr',name:'Бефстроганов',cat:'main',p:13.8,f:12.5,c:3.5,portion:140,min:140,max:280,step:140,flex:true,unit:'г',price:170},
+  {id:'filGriby',name:'Куриное филе запечённое с грибами и сыром',cat:'main',p:19.5,f:9.5,c:1.5,portion:130,min:130,max:260,step:130,flex:true,unit:'г',price:140},
+  {id:'filOvosh',name:'Куриное филе с овощами',cat:'main',p:17.5,f:7.0,c:3.0,portion:140,min:140,max:280,step:140,flex:true,unit:'г',price:130},
+  {id:'gorbusha',name:'Горбуша на пару',cat:'main',p:19.5,f:6.5,c:0,portion:130,min:130,max:260,step:130,flex:true,unit:'г',price:120},
+  {id:'piksha',name:'Пикша в кляре',cat:'main',p:13.5,f:9.5,c:8.5,portion:140,min:140,max:280,step:140,flex:true,unit:'г',price:130},
+  {id:'pelmeni',name:'Пельмени со сметаной',cat:'main',p:9.5,f:8.5,c:22.0,portion:220,min:220,max:440,step:220,flex:true,unit:'г',price:150},
+  // === Гарниры (60–110 ₽), добавка = вторая порция ===
+  {id:'mash',name:'Картофельное пюре с маслом',cat:'side',p:2.1,f:3.8,c:14.5,portion:180,min:180,max:360,step:180,flex:true,unit:'г',price:60},
+  {id:'buckwSide',name:'Гречка с маслом',cat:'side',p:4.4,f:3.9,c:20.0,portion:180,min:180,max:360,step:180,flex:true,unit:'г',price:60},
+  {id:'riceSide',name:'Рис отварной с маслом',cat:'side',p:2.3,f:2.5,c:24.5,portion:180,min:180,max:360,step:180,flex:true,unit:'г',price:60},
+  {id:'pastaSide',name:'Макароны отварные с маслом',cat:'side',p:3.4,f:3.9,c:21.5,portion:180,min:180,max:360,step:180,flex:true,unit:'г',price:70},
+  {id:'kapustaTush',name:'Капуста тушёная',cat:'side',p:1.8,f:4.5,c:6.5,portion:180,min:180,max:360,step:180,flex:true,unit:'г',price:60},
+  {id:'ovoshiGril',name:'Овощи на гриле',cat:'side',p:1.3,f:5.5,c:6.0,portion:180,min:180,max:360,step:180,flex:true,unit:'г',price:90},
+  // === Салаты и закуски (70–170 ₽), одна порция ===
+  {id:'vinegret',name:'Винегрет',cat:'salad',p:1.5,f:4.2,c:7.8,portion:120,min:120,max:120,step:120,flex:false,unit:'г',price:70},
+  {id:'cabbageSalad',name:'Салат из свежей капусты',cat:'salad',p:1.5,f:3.6,c:6.2,portion:120,min:120,max:120,step:120,flex:false,unit:'г',price:70},
+  {id:'olivier',name:'Оливье',cat:'salad',p:3.6,f:13.5,c:10.5,portion:120,min:120,max:120,step:120,flex:false,unit:'г',price:90},
+  {id:'shuba',name:'Селёдка под шубой',cat:'salad',p:4.3,f:10.8,c:7.6,portion:140,min:140,max:140,step:140,flex:false,unit:'г',price:110},
+  {id:'krab',name:'Крабовый салат',cat:'salad',p:4.8,f:12.6,c:12.4,portion:160,min:160,max:160,step:160,flex:false,unit:'г',price:130},
+  {id:'stolichny',name:'Салат столичный (с курицей)',cat:'salad',p:6.3,f:12.2,c:6.0,portion:160,min:160,max:160,step:160,flex:false,unit:'г',price:100},
+  {id:'caesar',name:'Цезарь с курицей',cat:'salad',p:8.7,f:10.4,c:5.8,portion:155,min:155,max:155,step:155,flex:false,unit:'г',price:150},
+  // === Завтраки-каши (дополнение к списку), добавка = вторая порция ===
+  {id:'oatPorridge',name:'Каша овсяная молочная с маслом',cat:'porridge',p:3.4,f:4.2,c:15.5,portion:220,min:220,max:440,step:220,flex:true,unit:'г',price:60},
+  {id:'milletPorridge',name:'Каша пшённая молочная',cat:'porridge',p:2.8,f:3.4,c:16.2,portion:220,min:220,max:440,step:220,flex:true,unit:'г',price:55},
+  // === Выпечка (30–120 ₽), порция = 1 шт, максимум 2 штуки ===
+  {id:'pirozhokKartosh',name:'Пирожок с картошкой',cat:'baked',p:2.6,f:5.5,c:25.0,portion:75,min:75,max:150,step:75,flex:true,unit:'г',price:40},
+  {id:'pirozhokKapust',name:'Пирожок с капустой',cat:'baked',p:2.8,f:5.5,c:24.5,portion:75,min:75,max:150,step:75,flex:true,unit:'г',price:40},
+  {id:'pirozhokMyaso',name:'Пирожок с мясом',cat:'baked',p:5.5,f:7.5,c:22.0,portion:75,min:75,max:150,step:75,flex:true,unit:'г',price:50},
+  {id:'sosiskaTeste',name:'Сосиска в тесте',cat:'baked',p:7.5,f:10.5,c:21.0,portion:85,min:85,max:170,step:85,flex:true,unit:'г',price:60},
+  {id:'blin',name:'Блинчик со сгущёнкой',cat:'baked',p:3.8,f:5.0,c:28.0,portion:90,min:90,max:180,step:90,flex:true,unit:'г',price:50},
+  {id:'vatrushka',name:'Ватрушка с творогом',cat:'baked',p:6.5,f:6.0,c:25.0,portion:80,min:80,max:160,step:80,flex:true,unit:'г',price:45},
+  // === Напитки (30–120 ₽), одна порция ===
+  {id:'tea',name:'Чай с сахаром',cat:'drink',p:0.1,f:0,c:5.5,portion:200,min:200,max:200,step:200,flex:false,unit:'мл',price:30},
+  {id:'coffee',name:'Кофе с молоком и сахаром',cat:'drink',p:1.5,f:2.5,c:10.0,portion:200,min:200,max:200,step:200,flex:false,unit:'мл',price:55},
+  {id:'compote',name:'Компот из сухофруктов',cat:'drink',p:0.3,f:0,c:9.5,portion:200,min:200,max:200,step:200,flex:false,unit:'мл',price:30},
+  {id:'mors',name:'Морс ягодный',cat:'drink',p:0.1,f:0,c:6.5,portion:200,min:200,max:200,step:200,flex:false,unit:'мл',price:35},
+  // === Фрукты и доборы ===
+  {id:'bananaD',name:'Банан',cat:'fruit',p:1.5,f:0.5,c:21.0,portion:120,min:120,max:240,step:120,flex:true,unit:'г',price:40},
+  {id:'appleD',name:'Яблоко',cat:'fruit',p:0.4,f:0.4,c:10.0,portion:160,min:160,max:320,step:160,flex:true,unit:'г',price:30},
+  {id:'orangeD',name:'Апельсин',cat:'fruit',p:0.9,f:0.2,c:8.5,portion:170,min:170,max:340,step:170,flex:true,unit:'г',price:35},
+  {id:'eggBoil',name:'Яйцо отварное (1 шт)',cat:'snack',p:12.6,f:11.5,c:0.7,portion:55,min:55,max:110,step:55,flex:true,unit:'г',price:25},
+  {id:'breadDish',name:'Хлеб (2 ломтика)',cat:'bread',p:8.1,f:3.6,c:49.0,portion:70,min:35,max:140,step:35,flex:true,unit:'г',price:5}
+];
+const DISH_BY_ID = {}; DISHES.forEach(d=>DISH_BY_ID[d.id]=d);
+
+const POOLS = {
+  soup:['borscht','solyanka','rassolnik','shchi','shchiKvash','kurLapsha','okroshka'],
+  main:['kotlDom','bitochki','goulash','befstr','filGriby','filOvosh','gorbusha','piksha','pelmeni'],
+  side:['mash','buckwSide','riceSide','pastaSide','kapustaTush','ovoshiGril'],
+  salad:['vinegret','cabbageSalad','olivier','shuba','krab','stolichny','caesar'],
+  porridge:['oatPorridge','milletPorridge'],
+  drink:['tea','coffee','compote','mors'],
+  fruit:['bananaD','appleD','orangeD'],
+  baked:['pirozhokKartosh','pirozhokKapust','pirozhokMyaso','sosiskaTeste','blin','vatrushka'],
+  bread:['breadDish'],
+  bfastMain:['eggBoil','blin','vatrushka','pirozhokKartosh','sosiskaTeste']
+};
+const MEAL_NAMES = {breakfast:'🌅 ЗАВТРАК',lunch:'🍲 ОБЕД',snack:'🥪 ПЕРЕКУС',dinner:'🌙 УЖИН'};
+const MEAL_PLANS = {
+  2:[{key:'lunch',share:.55},{key:'dinner',share:.45}],
+  3:[{key:'breakfast',share:.30},{key:'lunch',share:.40},{key:'dinner',share:.30}],
+  4:[{key:'breakfast',share:.27},{key:'lunch',share:.35},{key:'snack',share:.13},{key:'dinner',share:.25}]
+};
+const MEAL_TEMPLATES = {
+  breakfast:[{pool:'porridge'},{pool:'bfastMain'},{pool:'drink'},{pool:'fruit',opt:true}],
+  lunch:[{pool:'soup'},{pool:'main'},{pool:'side'},{pool:'salad'},{pool:'drink'},{pool:'bread',opt:true}],
+  snack:[{pool:'fruit'},{pool:'baked'},{pool:'drink',opt:true}],
+  dinner:[{pool:'main'},{pool:'side'},{pool:'salad',opt:true},{pool:'drink'},{pool:'bread',opt:true}]
+};
+// режим «простые продукты»: доступные продукты и лимиты (г)
+const SIMPLE_IDS = ['egg','breast','chKur','beef','pharshK','pollock','tvorog','cheese','sausage','frankfur','kefir','milk','yogurt','smetana','rice','buckw','pasta','oats','millet','bread','potato','banana','apple','orange','sugar','cookie','choco','seeds','butter','oil','dryfruit','beans','peas'];
+const SIMPLE_CAPS = {egg:330,breast:600,chKur:500,beef:400,pharshK:500,pollock:500,tvorog:400,cheese:80,sausage:150,frankfur:200,kefir:600,milk:600,yogurt:540,smetana:80,rice:300,buckw:250,pasta:300,oats:150,millet:200,bread:350,potato:800,banana:480,apple:480,orange:510,sugar:60,cookie:150,choco:50,seeds:100,butter:45,oil:45,dryfruit:100,beans:150,peas:150};
+const SIMPLE_STEPS = {egg:55,yogurt:270,milk:100,kefir:100,oil:10,cheese:20,choco:20,seeds:20,cookie:25};
+const MET_NAMES = {1:'очень лёгкая езда',2:'очень лёгкая езда',3:'лёгкая езда',4:'лёгкая езда',5:'лёгкая езда',6:'умеренная езда',7:'умеренная езда',8:'бодрая езда',9:'бодрая езда',10:'быстрая езда',11:'быстрая езда',12:'быстрая езда, подъёмы',13:'быстрая езда, подъёмы',14:'спортивная езда',15:'спортивная езда',16:'спортивная езда',17:'гонка',18:'гонка',19:'гонка',20:'предельная нагрузка'};
+</script>
+<script>
+/* ================= ЛОГИКА ================= */
+const $ = id => document.getElementById(id);
+const fmt = n => (Math.round(n*100)/100).toFixed(2);
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+const kcalOf = (p,f,c) => 4*p+9*f+4*c;
+const pct = (a,b) => b>0 ? Math.round(a/b*100)+'%' : '—';
+function metName(m){ let best=1; Object.keys(MET_NAMES).forEach(k=>{ if(m>=+k) best=+k; }); return MET_NAMES[best]; }
+
+let state = {mode:'canteen', prices:{}, dishPrices:{}, workMeal:'auto', theme:'light', seed:Math.random()*1000, last:null};
+
+function costOf(pid, grams){
+  const pr = PRODUCTS[pid];
+  const price = state.prices[pid] !== undefined ? state.prices[pid] : pr.price;
+  return price * (pr.unit==='шт' ? grams/pr.pieceG : grams/1000);
+}
+function dishCost(d, portion){
+  // цена порции из меню столовой, пропорционально объёму
+  const base = state.dishPrices[d.id] !== undefined ? state.dishPrices[d.id] : d.price;
+  return base * portion / d.portion;
+}
+function portionTxt(x){
+  const k = Math.round(x.portion/x.d.portion);
+  return x.portion+' '+x.d.unit+(x.d.flex && k>1 && Number.isInteger(k) ? ' (×'+k+' добавка)' : '');
+}
+/* --- финансы: за счёт работы списывается один рабочий приём --- */
+function workMealKey(inp){
+  if(state.workMeal==='lunch' || state.workMeal==='dinner') return state.workMeal;
+  return inp.hours >= 6 ? 'dinner' : 'lunch'; // авто: 6+ ч считаем «проработал весь день»
+}
+function workDeduction(inp){
+  if(state.mode!=='canteen') return {key:null, label:'набор продуктов', cost: state.last ? state.last.cost : 0};
+  const key = workMealKey(inp);
+  const m = ((state.last && state.last.meals) || []).find(x=>x.key===key);
+  return {key, label: key==='lunch' ? 'обед' : 'ужин', cost: m ? m.tot.cost : (state.last ? state.last.cost : 0)};
+}
+function dishTotals(d, portion){
+  const k = portion/100;
+  return {kcal:kcalOf(d.p,d.f,d.c)*k, p:d.p*k, f:d.f*k, c:d.c*k};
+}
+function sumItems(items){
+  const t = {kcal:0,p:0,f:0,c:0};
+  items.forEach(x=>{ const d=dishTotals(x.d,x.portion); t.kcal+=d.kcal; t.p+=d.p; t.f+=d.f; t.c+=d.c; });
+  return t;
+}
+
+/* --- нормы --- */
+function bmrOf(w,h,a,sex){ return 10*w + 6.25*h - 5*a + (sex==='m'?5:-161); }
+function readInputs(){
+  return {
+    hours:+$('hours').value||0, km:+$('km').value||0, weight:+$('weight').value||70,
+    met:+$('met').value||6, height:+$('height').value||176, age:+$('age').value||25,
+    sex:$('sex').value, earned:+$('earned').value||0
+  };
+}
+function calcNorm(inp){
+  // Сохраняем ту же логику, что и в AVELOKUR: если часы не заданы,
+  // время смены оценивается по километражу из расчёта 15 км/ч.
+  const effectiveHours = inp.hours > 0 ? inp.hours : (inp.km > 0 ? inp.km / 15 : 0);
+  const burned = inp.met * inp.weight * effectiveHours;
+  const food = burned * 1.1;
+  const base = bmrOf(inp.weight, inp.height, inp.age, inp.sex);
+  const day = base + food;
+  const P = 1.55*inp.weight;
+  const F = day*0.30/9;
+  const C = Math.max(0, (day - P*4 - F*9)/4);
+  const meals = burned < 300 ? 2 : burned <= 700 ? 3 : 4;
+  return {burned, food, base, day, P, F, C, meals, effectiveHours};
+}
+
+/* --- сборка меню «как в столовой» --- */
+function pickFrom(arr, salt){
+  const r = Math.sin(state.seed + salt)*0.5+0.5;
+  return arr[Math.floor(r*arr.length) % arr.length];
+}
+function buildMealPicks(planKey, salt){
+  const picks = [];
+  MEAL_TEMPLATES[planKey].forEach((slot,i)=>{
+    if(slot.opt && (Math.sin(state.seed*7 + salt + i)*0.5+0.5) < 0.45) return;
+    picks.push(pickFrom(POOLS[slot.pool], salt + i*13));
+  });
+  return picks;
+}
+function solveMeal(picks, target){
+  const items = picks.map(id=>({d:DISH_BY_ID[id], portion:DISH_BY_ID[id].portion}));
+  // если даже при максимальных порциях калорий мало (большая смена) — добавляем блюда
+  const estMax = () => items.reduce((s,x)=>s+dishTotals(x.d,x.d.max).kcal,0);
+  const EXTRA = ['pirozhokKartosh','bananaD','breadDish','vatrushka','appleD','eggBoil','orangeD','sosiskaTeste','blin','kotlDom','goulash','befstr','filOvosh','gorbusha','mash','pastaSide','riceSide','buckwSide','kapustaTush'];
+  let guard = 0;
+  while(estMax() < target.kcal*0.92 && guard++ < 6){
+    const have = new Set(items.map(x=>x.d.id));
+    const next = EXTRA.find(id=>!have.has(id));
+    if(!next) break;
+    const d = DISH_BY_ID[next];
+    items.push({d, portion:d.portion});
+  }
+  for(let it=0; it<5; it++){
+    const cur = sumItems(items);
+    if(cur.kcal<=0) break;
+    const f = target.kcal/cur.kcal;
+    if(Math.abs(f-1)<0.02) break;
+    items.forEach(x=>{
+      if(!x.d.flex) return;
+      // порции кратны стандартной подаче столовой: ×1, ×2 — как на раздаче
+      const k = clamp(Math.round(x.portion*f/x.d.portion), Math.round(x.d.min/x.d.portion), Math.round(x.d.max/x.d.portion));
+      x.portion = k*x.d.portion;
+    });
+  }
+  for(let i=0;i<30;i++){ /* добор белка — целыми добавками, без перелива калорий */
+    const cur = sumItems(items);
+    const pDef = target.p - cur.p;
+    if(pDef <= Math.max(1.5, target.p*0.04)) break;
+    const cands = items.filter(x=>x.d.flex && x.d.p>=1.5 && x.portion<x.d.max && !x._pAdd).sort((a,b)=>b.d.p-a.d.p);
+    let added = false;
+    for(const x of cands){
+      const addG = x.d.step; // добавка = ещё одна порция/штука, не больше одной на блюдо
+      if(x.portion + addG > x.d.max) continue;
+      const dK = dishTotals(x.d, x.portion+addG).kcal - dishTotals(x.d, x.portion).kcal;
+      const cap = x.d.p >= 7.5 ? 1.25 : 1.10; // белковые блюда можно чуть переливать
+      if(cur.kcal + dK > target.kcal*cap) continue;
+      x.portion += addG; x._pAdd = true; added = true; break;
+    }
+    if(!added) break;
+  }
+  for(let i=0;i<30;i++){ /* добор углеводов — целыми добавками, без перелива калорий */
+    const cur = sumItems(items);
+    const cDef = target.c - cur.c;
+    if(cDef <= Math.max(1.5, target.c*0.03)) break;
+    let cands = items.filter(x=>x.d.flex && x.d.c>=8 && x.portion<x.d.max && ['side','porridge','bread'].includes(x.d.cat));
+    if(!cands.length) cands = items.filter(x=>x.d.flex && x.d.c>=5 && x.portion<x.d.max);
+    cands.sort((a,b)=>b.d.c-a.d.c);
+    let added = false;
+    for(const x of cands){
+      const addG = x.d.step; // добавка = ещё одна порция/штука
+      if(x.portion + addG > x.d.max) continue;
+      const dK = dishTotals(x.d, x.portion+addG).kcal - dishTotals(x.d, x.portion).kcal;
+      if(cur.kcal + dK > target.kcal*1.10) continue;
+      x.portion += addG; added = true; break;
+    }
+    if(!added) break;
+  }
+  items.forEach(x=>{ x.portion = Math.round(x.portion); });
+  const tot = sumItems(items);
+  tot.cost = items.reduce((s,x)=>s+dishCost(x.d,x.portion),0);
+  return {items, tot};
+}
+
+/* --- простой набор (как в v3.7) --- */
+function solveSimple(t){
+  const chosen = {};
+  const gramsOf = pid => chosen[pid]||0;
+  const pricePerG = pid => {
+    const pr = PRODUCTS[pid];
+    const price = state.prices[pid]!==undefined ? state.prices[pid] : pr.price;
+    return price/(pr.unit==='шт' ? pr.pieceG : 1000);
+  };
+  const nutTot = () => {
+    const t0 = {p:0,f:0,c:0};
+    for(const pid in chosen){ const pr=PRODUCTS[pid]; const k=chosen[pid]/100; t0.p+=pr.p*k; t0.f+=pr.f*k; t0.c+=pr.c*k; }
+    return t0;
+  };
+  const densOf = pr => { const k=kcalOf(pr.p,pr.f,pr.c); return k>0 ? {p:pr.p/k,f:pr.f/k,c:pr.c/k} : {p:0,f:0,c:0}; };
+  const pricePerNut = (pid,nut) => pricePerG(pid)/(PRODUCTS[pid][nut]/100);
+  for(let round=0; round<4; round++){
+    for(const nut of ['p','c','f']){
+      for(let i=0;i<40;i++){
+        const def = t[nut] - nutTot()[nut];
+        if(def <= Math.max(1, t[nut]*0.03)) break;
+        const minDens = nut==='p' ? 0.06 : nut==='c' ? 0.15 : 0.07;
+        const cands = SIMPLE_IDS.filter(pid=>{
+          const pr = PRODUCTS[pid];
+          if(pr[nut]<=0) return false;
+          if(densOf(pr)[nut] < minDens) return false;
+          return gramsOf(pid) < (SIMPLE_CAPS[pid]||1e9)-1;
+        });
+        if(!cands.length) break;
+        cands.sort((a,b)=>pricePerNut(a,nut)-pricePerNut(b,nut));
+        const pid = cands[0], pr = PRODUCTS[pid];
+        const step = SIMPLE_STEPS[pid] || 50;
+        const capLeft = (SIMPLE_CAPS[pid]||1e9) - gramsOf(pid);
+        chosen[pid] = gramsOf(pid) + Math.min(def*100/pr[nut], step, capLeft);
+      }
+    }
+  }
+  const rows = Object.keys(chosen).map(pid=>{
+    const pr = PRODUCTS[pid]; const k = chosen[pid]/100;
+    return {pid, g:chosen[pid], p:pr.p*k, f:pr.f*k, c:pr.c*k, cost:costOf(pid,chosen[pid])};
+  }).sort((a,b)=>b.cost-a.cost);
+  const tot = rows.reduce((a,r)=>({p:a.p+r.p,f:a.f+r.f,c:a.c+r.c,cost:a.cost+r.cost}),{p:0,f:0,c:0,cost:0});
+  return {rows, tot};
+}
+</script>
+<script>
+/* ================= ОТРИСОВКА ================= */
+function barHtml(label, val, target, color, unit){
+  const over = target>0 ? val/target : 0;
+  const w = clamp(over*100, 0, 100);
+  const col = over>1.12 ? 'var(--bad)' : over>=0.95 ? 'var(--good)' : 'var(--warn)';
+  return '<div style="margin-bottom:10px"><div style="font-size:.8rem;color:var(--muted)">'+label+
+    ': <b style="color:var(--text)">'+Math.round(val)+' / '+Math.round(target)+' '+unit+'</b> ('+pct(val,target)+')</div>'+
+    '<div class="bar"><div style="width:'+w+'%;background:'+col+'"></div></div></div>';
+}
+function renderBars(n, tot){
+  $('macroBars').innerHTML =
+    barHtml('📅 Калории дня (меню)', tot.kcal, n.day, 'var(--accent)', 'ккал') +
+    barHtml('🥩 Белки', tot.p, n.P, 'var(--bar-p)', 'г') +
+    barHtml('🧈 Жиры', tot.f, n.F, 'var(--bar-f)', 'г') +
+    barHtml('🍚 Углеводы', tot.c, n.C, 'var(--bar-c)', 'г');
+}
+function renderMeals(n){
+  const plan = MEAL_PLANS[n.meals];
+  const container = $('meals'); container.innerHTML = '';
+  const savedMeals = [];
+  plan.forEach((m,idx)=>{
+    const picks = buildMealPicks(m.key, idx*100);
+    const target = {kcal:n.day*m.share, p:n.P*m.share, f:n.F*m.share, c:n.C*m.share};
+    const solved = solveMeal(picks, target);
+    savedMeals.push({key:m.key, items:solved.items, tot:solved.tot, target});
+  });
+  // выравнивание дня: добор недостающего белка/углеводов по всем приёмам сразу
+  const stuck = {};
+  for(let i=0;i<80;i++){
+    let tot = {kcal:0,p:0,f:0,c:0};
+    savedMeals.forEach(m=>{ const t=sumItems(m.items); tot.kcal+=t.kcal; tot.p+=t.p; tot.f+=t.f; tot.c+=t.c; });
+    const def = {p:n.P-tot.p, c:n.C-tot.c};
+    const rel = [['p',def.p/n.P],['c',def.c/n.C]].filter(x=>x[1]>0.02 && !stuck[x[0]]).sort((a,b)=>b[1]-a[1]);
+    if(!rel.length) break;
+    const nut = rel[0][0];
+    const tryList = [];
+    savedMeals.forEach(m=>{
+      const mKcal = sumItems(m.items).kcal;
+      // не докидываем добавки в приёмы, которые и так перекрыты по калориям
+      m.items.forEach(x=>{ if(x.d.flex && x.portion<x.d.max && mKcal < m.target.kcal*1.35 && x.d[nut]>=(nut==='p'?1.5:5)) tryList.push(x); });
+    });
+    tryList.sort((a,b)=>(b.d[nut]/kcalOf(b.d.p,b.d.f,b.d.c))-(a.d[nut]/kcalOf(a.d.p,a.d.f,a.d.c)));
+    let added = false;
+    for(const x of tryList){
+      const addG = x.d.step; // добавка = ещё одна порция/штука
+      if(x.portion + addG > x.d.max) continue;
+      const cap = (nut==='p' || nut==='c') ? 1.25 : 1.20; // белок и углеводы важнее лёгкого перелива калорий
+      const newKcal = tot.kcal + dishTotals(x.d,x.portion+addG).kcal - dishTotals(x.d,x.portion).kcal;
+      if(newKcal > n.day*cap) continue;
+      x.portion += addG; added = true; break;
+    }
+    if(!added){
+      // все блюда на максимуме — добавляем в ужин отдельный добор
+      const have = new Set();
+      savedMeals.forEach(m=>m.items.forEach(x=>have.add(x.d.id)));
+      const EXTRA = ['pirozhokKartosh','eggBoil','kotlDom','goulash','sosiskaTeste','bananaD','vatrushka','breadDish','appleD','blin','filOvosh','gorbusha'];
+      const need = nut==='p' ? def.p : def.c;
+      let placed = false;
+      for(const id of EXTRA){
+        if(have.has(id)) continue;
+        const d = DISH_BY_ID[id];
+        if(d[nut] < (nut==='p'?1.5:5)) continue;
+        // добавляем целое число подач (обычно 1–2)
+        const k = clamp(Math.round(need*100/d[nut]/d.portion), Math.round(d.min/d.portion), Math.round(d.max/d.portion));
+        const g = k*d.portion;
+        if(tot.kcal + dishTotals(d,g).kcal > n.day*1.20) continue;
+        savedMeals[savedMeals.length-1].items.push({d, portion:g});
+        placed = true; break;
+      }
+      if(!placed) stuck[nut] = true;
+    }
+  }
+  const tot = {kcal:0,p:0,f:0,c:0,cost:0};
+  savedMeals.forEach(m=>{
+    m.tot = sumItems(m.items);
+    m.tot.cost = m.items.reduce((s,x)=>s+dishCost(x.d,x.portion),0);
+    tot.kcal+=m.tot.kcal; tot.p+=m.tot.p; tot.f+=m.tot.f; tot.c+=m.tot.c; tot.cost+=m.tot.cost;
+  });
+  savedMeals.forEach(m=>{
+    const rows = m.items.map(x=>{
+      const t = dishTotals(x.d,x.portion);
+      return '<tr><td>'+x.d.name+'</td><td class="num">'+portionTxt(x)+'</td><td class="num">'+Math.round(t.kcal)+
+        '</td><td class="num">'+t.p.toFixed(1)+'</td><td class="num">'+t.f.toFixed(1)+'</td><td class="num">'+t.c.toFixed(1)+
+        '</td><td class="num">'+fmt(dishCost(x.d,x.portion))+'</td></tr>';
+    }).join('');
+    const meal = document.createElement('div'); meal.className = 'meal';
+    meal.innerHTML = '<h3>'+MEAL_NAMES[m.key]+' <span class="tag">~'+Math.round(m.target.kcal)+' ккал</span></h3>'+
+      '<div class="tblwrap"><table><tr><th>Блюдо</th><th class="num">Порция</th><th class="num">Ккал</th><th class="num">🥩Б</th><th class="num">🧈Ж</th><th class="num">🍚У</th><th class="num">₽</th></tr>'+
+      rows +
+      '<tr class="total"><td>Итого</td><td></td><td class="num">'+Math.round(m.tot.kcal)+'</td><td class="num">'+Math.round(m.tot.p)+
+      '</td><td class="num">'+Math.round(m.tot.f)+'</td><td class="num">'+Math.round(m.tot.c)+'</td><td class="num">'+fmt(m.tot.cost)+'</td></tr></table></div>'+
+      '<div class="sum">Покрытие приёма: ккал '+pct(m.tot.kcal,m.target.kcal)+' · белки '+pct(m.tot.p,m.target.p)+
+      ' · жиры '+pct(m.tot.f,m.target.f)+' · углеводы '+pct(m.tot.c,m.target.c)+'</div>';
+    container.appendChild(meal);
+  });
+  $('dayTotals').innerHTML = '<h2>✅ ИТОГО за день</h2>'+
+    '<div class="tblwrap"><table><tr><th></th><th class="num">Ккал</th><th class="num">🥩 Белки</th><th class="num">🧈 Жиры</th><th class="num">🍚 Углеводы</th></tr>'+
+    '<tr><td>Меню</td><td class="num">'+Math.round(tot.kcal)+'</td><td class="num">'+Math.round(tot.p)+' г</td><td class="num">'+Math.round(tot.f)+' г</td><td class="num">'+Math.round(tot.c)+' г</td></tr>'+
+    '<tr><td>Цель</td><td class="num">'+Math.round(n.day)+'</td><td class="num">'+Math.round(n.P)+' г</td><td class="num">'+Math.round(n.F)+' г</td><td class="num">'+Math.round(n.C)+' г</td></tr></table></div><div id="dayHint"></div>';
+  const hints = [];
+  if(tot.p < n.P*0.95) hints.push('🥩 белка '+Math.round(n.P-tot.p)+' г');
+  if(tot.f < n.F*0.95) hints.push('🧈 жиров '+Math.round(n.F-tot.f)+' г');
+  if(tot.c < n.C*0.95) hints.push('🍚 углеводов '+Math.round(n.C-tot.c)+' г');
+  $('dayHint').innerHTML = hints.length
+    ? '<p class="warn">⚠️ Не хватает: '+hints.join(', ')+'. Нажмите «🎲 Другой вариант меню» или добавьте перекус.</p>'
+    : '<p class="ok">✅ Норма дня полностью закрыта меню</p>';
+  state.last = {meals:savedMeals, tot, cost:tot.cost};
+  return {tot, cost:tot.cost};
+}
+function renderSimple(n){
+  const r = solveSimple({p:n.P, f:n.F, c:n.C});
+  let html = '<tr><th>📦 Продукт</th><th class="num">Кол-во</th><th class="num">🥩Б</th><th class="num">🧈Ж</th><th class="num">🍚У</th><th class="num">₽</th></tr>';
+  r.rows.forEach(row=>{
+    const pr = PRODUCTS[row.pid];
+    const qty = pr.unit==='шт' ? Math.round(row.g/pr.pieceG)+' шт' : Math.round(row.g)+' г';
+    html += '<tr><td>'+pr.name+'</td><td class="num">'+qty+'</td><td class="num">'+row.p.toFixed(1)+
+      '</td><td class="num">'+row.f.toFixed(1)+'</td><td class="num">'+row.c.toFixed(1)+'</td><td class="num">'+fmt(row.cost)+'</td></tr>';
+  });
+  const kcal = kcalOf(r.tot.p,r.tot.f,r.tot.c);
+  html += '<tr class="total"><td>Итого</td><td class="num">'+Math.round(kcal)+' ккал</td><td class="num">'+Math.round(r.tot.p)+
+    '</td><td class="num">'+Math.round(r.tot.f)+'</td><td class="num">'+Math.round(r.tot.c)+'</td><td class="num">'+fmt(r.tot.cost)+'</td></tr>';
+  $('simpleTable').innerHTML = html;
+  const hints = [];
+  if(r.tot.p < n.P*0.95) hints.push('🥩 белка '+Math.round(n.P-r.tot.p)+' г');
+  if(r.tot.f < n.F*0.95) hints.push('🧈 жиров '+Math.round(n.F-r.tot.f)+' г');
+  if(r.tot.c < n.C*0.95) hints.push('🍚 углеводов '+Math.round(n.C-r.tot.c)+' г');
+  $('simpleWarn').innerHTML = hints.length ? '⚠️ Не хватает: '+hints.join(', ') : '✅ Норма дня полностью закрыта набором';
+  const tot = {kcal, p:r.tot.p, f:r.tot.f, c:r.tot.c};
+  state.last = {simple:r.rows, tot, cost:r.tot.cost};
+  return {tot, cost:r.tot.cost};
+}
+
+function render(){
+  const inp = readInputs();
+  const n = calcNorm(inp);
+  $('burnedV').textContent = Math.round(n.burned)+' ккал';
+  $('foodV').textContent = Math.round(n.food)+' ккал';
+  $('bmrV').textContent = Math.round(n.base)+' ккал';
+  $('dayV').textContent = Math.round(n.day)+' ккал';
+  $('metLbl').textContent = inp.met;
+  $('metName').textContent = '🚴 '+metName(inp.met)+' · скорость '+(n.effectiveHours>0?(inp.km/n.effectiveHours).toFixed(1):'0.0')+' км/ч · '+inp.km.toFixed(1)+' км за '+n.effectiveHours.toFixed(2)+' ч'+(inp.hours>0?'':' (время оценено по 15 км/ч)')+' · приёмов пищи: '+n.meals;
+  $('planNote').textContent = 'Норма дня = базовый обмен ('+Math.round(n.base)+' ккал) + еда на смену ('+Math.round(n.food)+' ккал). Цели: белки '+Math.round(n.P)+' г · жиры '+Math.round(n.F)+' г · углеводы '+Math.round(n.C)+' г.';
+  let res;
+  if(state.mode==='canteen') res = renderMeals(n); else res = renderSimple(n);
+  renderBars(n, res.tot);
+  $('earnedV').textContent = fmt(inp.earned)+' ₽';
+  const wd = workDeduction(inp);
+  const net = inp.earned - wd.cost;
+  $('deductLbl').textContent = state.mode==='canteen' ? ('🍽 Списано за рабочий приём ('+wd.label+')') : '🛒 Списано за набор продуктов';
+  $('deductV').textContent = fmt(wd.cost)+' ₽';
+  $('netV').textContent = fmt(net)+' ₽';
+  $('netV').style.color = net>=0 ? 'var(--good)' : 'var(--bad)';
+  $('finNote').innerHTML = state.mode==='canteen'
+    ? 'Полный рацион дня стоит <b>'+fmt(res.cost)+' ₽</b>. За счёт работы списывается только <b>'+wd.label+' ('+fmt(wd.cost)+' ₽)</b> — завтрак и второй горячий приём за свой счёт. Чистыми после питания за весь день: <b>'+fmt(inp.earned-res.cost)+' ₽</b>.'
+    : 'Набор продуктов на день списан целиком — в этом режиме нет разбивки по приёмам пищи.';
+  persist();
+}
+
+/* ================= ДАННЫЕ v3.7 / ХРАНЕНИЕ ================= */
+const V37_KEYS = {
+  km:['menu_km','velo_km','courier_km','km','distance_km'],
+  hours:['menu_hours','velo_hours','courier_hours','active_hours','hours'],
+  met:['menu_met','met'], weight:['menu_weight','courier_weight','weight'], earned:['menu_earned','earned']
+};
+function pullV37(){
+  const found = {};
+  try{
+    for(const field in V37_KEYS){
+      for(const k of V37_KEYS[field]){
+        const v = localStorage.getItem(k);
+        if(v!==null && v!=='' && !isNaN(parseFloat(v))){ found[field]=parseFloat(v); break; }
+      }
+    }
+  }catch(e){}
+  try{
+    const q = new URLSearchParams(location.search);
+    for(const field in V37_KEYS){
+      const v = q.get(field);
+      if(v!==null && v!=='' && !isNaN(parseFloat(v))) found[field]=parseFloat(v);
+    }
+  }catch(e){}
+  return found;
+}
+function applyPulled(){
+  const f = pullV37();
+  if(f.km!==undefined) $('km').value = f.km;
+  if(f.hours!==undefined) $('hours').value = f.hours;
+  if(f.met!==undefined) $('met').value = clamp(parseFloat(f.met),1,20);
+  if(f.weight!==undefined) $('weight').value = f.weight;
+  if(f.earned!==undefined) $('earned').value = f.earned;
+  const b = $('v37banner');
+  if(Object.keys(f).length){
+    const parts = [];
+    if(f.km!==undefined) parts.push('🚴 '+f.km+' км');
+    if(f.hours!==undefined) parts.push('⏱ '+f.hours+' ч');
+    if(f.met!==undefined) parts.push('⚙️ MET '+f.met);
+    if(f.weight!==undefined) parts.push('⚖️ '+f.weight+' кг');
+    if(f.earned!==undefined) parts.push('💵 '+Math.round(f.earned)+' ₽');
+    b.innerHTML = '✅ Данные из AVELOKUR: '+parts.join(' · ')+' — можно поправить вручную.';
+  }
+}
+const SAVE_KEY = 'menuDay_state_v1';
+function persist(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({mode:state.mode, prices:state.prices, dishPrices:state.dishPrices, workMeal:state.workMeal, theme:state.theme, inp:readInputs()})); }catch(e){}
+}
+function loadState(){
+  try{
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(!s) return;
+    if(s.theme) state.theme = s.theme;
+    if(s.mode) state.mode = s.mode;
+    if(s.prices) state.prices = s.prices;
+    if(s.dishPrices) state.dishPrices = s.dishPrices;
+    if(s.workMeal) state.workMeal = s.workMeal;
+    if(s.inp){
+      if(s.inp.hours!==undefined) $('hours').value=s.inp.hours;
+      if(s.inp.km!==undefined) $('km').value=s.inp.km;
+      if(s.inp.weight!==undefined) $('weight').value=s.inp.weight;
+      if(s.inp.met!==undefined) $('met').value=s.inp.met;
+      if(s.inp.height!==undefined) $('height').value=s.inp.height;
+      if(s.inp.age!==undefined) $('age').value=s.inp.age;
+      if(s.inp.sex!==undefined) $('sex').value=s.inp.sex;
+      if(s.inp.earned!==undefined) $('earned').value=s.inp.earned;
+    }
+  }catch(e){}
+}
+
+/* ================= ЭКСПОРТ ================= */
+function exportCSV(){
+  const inp = readInputs(); const n = calcNorm(inp);
+  const rows = [['Энергобаланс велокурьера — Меню дня'],
+    ['Км',inp.km],['Активные часы',inp.hours],['MET',inp.met],['Вес кг',inp.weight],
+    ['Сожжено за смену ккал',Math.round(n.burned)],['Норма дня ккал',Math.round(n.day)],
+    ['Цель белки г',Math.round(n.P)],['Цель жиры г',Math.round(n.F)],['Цель углеводы г',Math.round(n.C)],[]];
+  if(state.mode==='canteen' && state.last && state.last.meals){
+    rows.push(['Приём','Блюдо','Порция','Ккал','Белки г','Жиры г','Углеводы г','Стоимость ₽']);
+    state.last.meals.forEach(m=>{
+      m.items.forEach(x=>{
+        const t = dishTotals(x.d,x.portion);
+        rows.push([MEAL_NAMES[m.key],x.d.name,portionTxt(x),Math.round(t.kcal),t.p.toFixed(1),t.f.toFixed(1),t.c.toFixed(1),fmt(dishCost(x.d,x.portion))]);
+      });
+      rows.push([MEAL_NAMES[m.key]+' итого','','',Math.round(m.tot.kcal),Math.round(m.tot.p),Math.round(m.tot.f),Math.round(m.tot.c),fmt(m.tot.cost)]);
+    });
+  } else if(state.last && state.last.simple){
+    rows.push(['Продукт','Кол-во','Белки г','Жиры г','Углеводы г','Стоимость ₽']);
+    state.last.simple.forEach(r2=>{
+      const pr = PRODUCTS[r2.pid];
+      const qty = pr.unit==='шт' ? Math.round(r2.g/pr.pieceG)+' шт' : Math.round(r2.g)+' г';
+      rows.push([pr.name,qty,r2.p.toFixed(1),r2.f.toFixed(1),r2.c.toFixed(1),fmt(r2.cost)]);
+    });
+  }
+  rows.push([]);
+  rows.push(['Стоимость рациона ₽',fmt(state.last?state.last.cost:0)]);
+  const wd = workDeduction(inp);
+  if(state.mode==='canteen'){
+    rows.push(['Рабочий приём (списан за счёт работы)', wd.key==='lunch'?'Обед':'Ужин']);
+    rows.push(['Списано за рабочий приём ₽',fmt(wd.cost)]);
+    rows.push(['Чистыми за смену (минус рабочий приём) ₽',fmt(inp.earned-wd.cost)]);
+    rows.push(['Остаток после питания за весь день ₽',fmt(inp.earned-(state.last?state.last.cost:0))]);
+  } else {
+    rows.push(['Заработок ₽',inp.earned],['Прибыль минус еда ₽',fmt(inp.earned-(state.last?state.last.cost:0))]);
+  }
+  const csv = '\ufeff'+rows.map(r=>r.map(x=>String(x).replace(/;/g,',')).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download = 'menu-dnya.csv'; a.click();
+}
+
+/* ================= ИНИЦИАЛИЗАЦИЯ ================= */
+function setMode(m){
+  state.mode = m;
+  $('modeCanteen').classList.toggle('on', m==='canteen');
+  $('modeSimple').classList.toggle('on', m==='simple');
+  $('canteenCard').style.display = m==='canteen' ? '' : 'none';
+  $('simpleCard').style.display = m==='simple' ? '' : 'none';
+  $('workMealSel').style.display = m==='canteen' ? '' : 'none';
+}
+const THEMES = ['light','dark','contrast'];
+function setTheme(t){ state.theme = t; document.body.dataset.theme = t; }
+function renderPrices(){
+  let html = '<tr><th>Продукт</th><th>Цена ₽</th><th>Ед.</th></tr>';
+  Object.keys(PRODUCTS).forEach(pid=>{
+    const pr = PRODUCTS[pid];
+    const v = state.prices[pid]!==undefined ? state.prices[pid] : pr.price;
+    html += '<tr><td>'+pr.name+'</td><td><input class="priceIn" type="number" min="0" step="0.5" data-pid="'+pid+'" value="'+v+'"></td><td>'+(pr.unit==='шт'?'за шт':'за кг/л')+'</td></tr>';
+  });
+  $('priceTable').innerHTML = html;
+}
+function renderDishPrices(){
+  let html = '<tr><th>Блюдо</th><th>Цена порции ₽</th><th>Базовая порция</th></tr>';
+  DISHES.forEach(d=>{
+    const v = state.dishPrices[d.id]!==undefined ? state.dishPrices[d.id] : d.price;
+    html += '<tr><td>'+d.name+'</td><td><input class="priceIn" type="number" min="0" step="1" data-did="'+d.id+'" value="'+v+'"></td><td>'+d.portion+' '+d.unit+'</td></tr>';
+  });
+  $('dishPriceTable').innerHTML = html;
+}
+function init(){
+  loadState();
+  setTheme(state.theme);
+  setMode(state.mode);
+  $('workMealSel').value = state.workMeal;
+  renderPrices();
+  renderDishPrices();
+  applyPulled();
+  render();
+  document.querySelectorAll('#hours,#km,#weight,#height,#age,#earned').forEach(el=>el.addEventListener('input',render));
+  $('sex').addEventListener('change',render);
+  $('met').addEventListener('input',render);
+  $('modeCanteen').addEventListener('click',()=>{ setMode('canteen'); render(); });
+  $('modeSimple').addEventListener('click',()=>{ setMode('simple'); render(); });
+  $('workMealSel').addEventListener('change',()=>{ state.workMeal = $('workMealSel').value; render(); });
+  $('themeBtn').addEventListener('click',()=>{ setTheme(THEMES[(THEMES.indexOf(state.theme)+1)%THEMES.length]); render(); });
+  $('pullBtn').addEventListener('click',()=>{ applyPulled(); render(); });
+  $('rerollBtn').addEventListener('click',()=>{ state.seed = Math.random()*1000; render(); });
+  $('priceTable').addEventListener('input',e=>{
+    const pid = e.target.dataset && e.target.dataset.pid; if(!pid) return;
+    const v = parseFloat(e.target.value);
+    if(isNaN(v)) delete state.prices[pid]; else state.prices[pid]=v;
+    render();
+  });
+  $('dishPriceTable').addEventListener('input',e=>{
+    const did = e.target.dataset && e.target.dataset.did; if(!did) return;
+    const v = parseFloat(e.target.value);
+    if(isNaN(v)) delete state.dishPrices[did]; else state.dishPrices[did]=v;
+    render();
+  });
+  $('saveBtn').addEventListener('click',()=>{ persist(); const m=$('saveMsg'); m.style.display='block'; setTimeout(()=>m.style.display='none',2000); });
+  $('resetBtn').addEventListener('click',()=>{ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); });
+  $('csvBtn').addEventListener('click',exportCSV);
+  $('printBtn').addEventListener('click',()=>window.print());
+}
+init();
+</script>
+</body>
+</html>
