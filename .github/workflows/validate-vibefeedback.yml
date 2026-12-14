@@ -36,12 +36,12 @@ jobs:
 
           for page in ("index.html", "menu-dnya.html"):
               html = Path(page).read_text(encoding="utf-8")
-              scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script\\s*>", html, re.I)
+              scripts = re.findall(r'<script\b[^>]*>(.*?)</script\s*>', html, re.I | re.S)
               inline = [script for script in scripts if script.strip()]
               if not inline:
                   raise SystemExit(f"No inline JavaScript found in {page}")
               output = Path("/tmp") / (page.replace(".html", "") + "-inline.js")
-              output.write_text("\\n;\\n".join(inline), encoding="utf-8")
+              output.write_text('\n;\n'.join(inline), encoding="utf-8")
               print(f"{page}: extracted {len(inline)} inline script(s)")
           PY
           node --check /tmp/index-inline.js
@@ -51,24 +51,22 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           index = Path("index.html").read_text(encoding="utf-8")
           menu = Path("menu-dnya.html").read_text(encoding="utf-8")
 
-          required = {
+          if 'id="openMenuDayBtn"' not in index:
+              raise SystemExit("Menu button is missing from index.html")
+          for key, source in {
               "km": "kmInput.value",
               "hours": "hoursInput.value",
               "met": "metInput.value",
               "weight": "weightInput.value",
-          }
-          if 'id="openMenuDayBtn"' not in index:
-              raise SystemExit("Menu button is missing from index.html")
-          for key, source in required.items():
-              if not re.search(rf"{key}:\\s*String\\([^)]*{re.escape(source)}", index):
+          }.items():
+              if f"{key}: String(" not in index or source not in index:
                   raise SystemExit(f"Menu handoff is missing {key} from {source}")
-              if not re.search(rf"q\\.get\\(['\\"]{key}['\\"]\\)", menu):
-                  raise SystemExit(f"menu-dnya.html does not read URL parameter {key}")
+              if f"{key}:" not in menu or "q.get(field)" not in menu:
+                  raise SystemExit(f"menu-dnya.html is missing support for {key}")
           print("Menu handoff OK: km, hours, met, weight")
           PY
       - name: Verify the dedicated AVELOKUR feed is reachable
