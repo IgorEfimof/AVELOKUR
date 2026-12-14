@@ -404,7 +404,10 @@ function readInputs(){
   };
 }
 function calcNorm(inp){
-  const burned = inp.met * inp.weight * inp.hours;
+  // Сохраняем ту же логику, что и в AVELOKUR: если часы не заданы,
+  // время смены оценивается по километражу из расчёта 15 км/ч.
+  const effectiveHours = inp.hours > 0 ? inp.hours : (inp.km > 0 ? inp.km / 15 : 0);
+  const burned = inp.met * inp.weight * effectiveHours;
   const food = burned * 1.1;
   const base = bmrOf(inp.weight, inp.height, inp.age, inp.sex);
   const day = base + food;
@@ -412,7 +415,7 @@ function calcNorm(inp){
   const F = day*0.30/9;
   const C = Math.max(0, (day - P*4 - F*9)/4);
   const meals = burned < 300 ? 2 : burned <= 700 ? 3 : 4;
-  return {burned, food, base, day, P, F, C, meals};
+  return {burned, food, base, day, P, F, C, meals, effectiveHours};
 }
 
 /* --- сборка меню «как в столовой» --- */
@@ -678,7 +681,7 @@ function render(){
   $('bmrV').textContent = Math.round(n.base)+' ккал';
   $('dayV').textContent = Math.round(n.day)+' ккал';
   $('metLbl').textContent = inp.met;
-  $('metName').textContent = '🚴 '+metName(inp.met)+' · скорость '+(inp.hours>0?(inp.km/inp.hours).toFixed(1):'0.0')+' км/ч · '+inp.km.toFixed(1)+' км за '+inp.hours.toFixed(2)+' ч · приёмов пищи: '+n.meals;
+  $('metName').textContent = '🚴 '+metName(inp.met)+' · скорость '+(n.effectiveHours>0?(inp.km/n.effectiveHours).toFixed(1):'0.0')+' км/ч · '+inp.km.toFixed(1)+' км за '+n.effectiveHours.toFixed(2)+' ч'+(inp.hours>0?'':' (время оценено по 15 км/ч)')+' · приёмов пищи: '+n.meals;
   $('planNote').textContent = 'Норма дня = базовый обмен ('+Math.round(n.base)+' ккал) + еда на смену ('+Math.round(n.food)+' ккал). Цели: белки '+Math.round(n.P)+' г · жиры '+Math.round(n.F)+' г · углеводы '+Math.round(n.C)+' г.';
   let res;
   if(state.mode==='canteen') res = renderMeals(n); else res = renderSimple(n);
