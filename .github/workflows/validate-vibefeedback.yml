@@ -68,6 +68,8 @@ jobs:
                   raise SystemExit(f"Menu handoff is missing {key} from {source}")
               if f"{key}:" not in menu or "q.get(field)" not in menu:
                   raise SystemExit(f"menu-dnya.html is missing support for {key}")
+          if "v!==null && v!=='' && !isNaN(parseFloat(v))" not in menu:
+              raise SystemExit("Menu must accept zero-valued URL parameters such as earned=0")
           if 'step="0.5"' not in menu or "clamp(parseFloat(f.met),1,20)" not in menu:
               raise SystemExit("Menu must preserve half-step MET values")
           if "inp.hours > 0 ? inp.hours : (inp.km > 0 ? inp.km / 15 : 0)" not in menu:
