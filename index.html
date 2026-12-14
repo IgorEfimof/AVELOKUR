@@ -4756,28 +4756,8 @@
             loadHistory();
             loadEnergySettings();
 
-            if (!manualInput.value.trim()) {
-                manualInput.value = `14:32  Другое  -0,19 ₽
-14:19  Другое  -15,06 ₽
-12:00  Другое  -9,2 ₽
-11:17  Другое  -0,32 ₽
-11:04  Другое  -2,79 ₽
-11:04  Свободный слот  484,06 ₽
-10:53  Другое  -2,76 ₽
-10:45  Другое  -0,69 ₽
-10:31  Другое  -4,56 ₽
-10:22  Свободный слот  120 ₽
-10:21  Другое  -2,36 ₽
-09:36  Свободный слот  145,89 ₽`;
-                setTimeout(() => {
-                    const data = parseCourierData(manualInput.value);
-                    renderResults(data);
-                }, 500);
-            } else {
-                setTimeout(() => {
-                    const data = parseCourierData(manualInput.value);
-                    renderResults(data);
-                }, 500);
+            if (manualInput.value.trim()) {
+                setTimeout(() => renderResults(parseCourierData(manualInput.value)), 500);
             }
 
             console.log('🚴 Курьер-КПД БЖУ v3.7 — Два приёма пищи: ужин + завтрак');
